@@ -1,0 +1,529 @@
+<template>
+  <div style="width:100%;height:100%;background-color:#0f0f0f;">
+
+    <!-- ============ 删除项目确认弹窗 ============ -->
+    <div if="{{ showDeleteConfirm }}" style="width:100%;height:100%;background-color:#0f0f0f;">
+      <scroll scroll-y="true" bounces="true" style="width:100%;height:100%;">
+        <div style="width:100%;flex-direction:column;align-items:center;justify-content:center;padding:54px 32px 108px;">
+          <div style="width:100%;background-color:#1a1a1a;border:1px solid #5c2020;border-radius:24px;flex-direction:column;align-items:center;padding:24px 18px;">
+            <text style="font-size:25px;font-weight:bold;color:#f0f0f0;text-align:center;margin-bottom:10px;">删除训练项目</text>
+            <text style="font-size:24px;font-weight:bold;color:#ef4444;text-align:center;margin-bottom:10px;" lines="2">{{ deleteTargetName }}</text>
+            <text style="font-size:18px;color:#b0b0b0;text-align:center;margin-bottom:22px;">将从手表移除该项目及关联记录与空模板；训练项目以手机端为准，后续同步将按手机项目库覆盖</text>
+            <div style="width:100%;flex-direction:column;gap:14px;">
+              <div style="width:100%;height:64px;background-color:#2a1414;border:1px solid #ef4444;border-radius:20px;align-items:center;justify-content:center;" @click="onConfirmDelete">
+                <text style="font-size:22px;font-weight:bold;color:#ef4444;text-align:center;">{{ deleting ? '删除中...' : '确认删除' }}</text>
+              </div>
+              <div style="width:100%;height:58px;background-color:#252525;border:1px solid #333333;border-radius:18px;align-items:center;justify-content:center;" @click="onCancelDelete">
+                <text style="font-size:20px;font-weight:bold;color:#f0f0f0;text-align:center;">取消</text>
+              </div>
+            </div>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <scroll if="{{ !showDeleteConfirm }}" scroll-y="true" bounces="true" style="width:100%;height:100%;">
+      <div style="width:100%;flex-direction:column;align-items:center;padding:50px 32px 112px;">
+
+      <!-- 顶部栏：适配圆屏顶部弧度 -->
+      <div style="width:316px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div style="background-color:#1a1a1a;border:1px solid #333333;border-radius:999px;padding:9px 16px;" @click="onBack">
+          <text style="font-size:17px;font-weight:bold;color:#f0f0f0;">← 返回</text>
+        </div>
+        <text style="font-size:23px;font-weight:bold;color:#f0f0f0;">项目与同步</text>
+        <div style="width:68px;"></div>
+      </div>
+
+      <!-- 手机同步卡片：纵向排布大按钮，状态文字清晰易读 -->
+      <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:22px;flex-direction:column;padding:18px;margin-bottom:22px;">
+        <div style="flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <div style="flex-direction:row;align-items:center;flex:1;">
+            <div class="sync-dot {{ statusDotClass }}"></div>
+            <text style="font-size:21px;font-weight:bold;color:#f0f0f0;" lines="2">{{ statusLabel }}</text>
+          </div>
+          <text if="{{ versionLabel !== '' }}" style="font-size:16px;color:#999999;margin-left:8px;">{{ versionLabel }}</text>
+        </div>
+
+        <text if="{{ lastSyncLabel !== '' }}" style="font-size:17px;color:#a8a8a8;margin-bottom:8px;">上次同步：{{ lastSyncLabel }}</text>
+        <text if="{{ feedbackMessage !== '' }}" class="feedback-text {{ feedbackIsError ? 'feedback-err' : 'feedback-ok' }}">{{ feedbackMessage }}</text>
+
+        <div style="width:100%;height:68px;background-color:#4ade80;border-radius:18px;align-items:center;justify-content:center;margin-bottom:12px;" @click="onSyncBidirectional">
+          <text style="font-size:22px;font-weight:bold;color:#09090b;text-align:center;">{{ syncing ? '同步中...' : '一键双向同步' }}</text>
+        </div>
+
+        <div style="width:100%;flex-direction:column;gap:10px;">
+          <div style="width:100%;height:58px;background-color:#252525;border:1px solid #333333;border-radius:16px;align-items:center;justify-content:center;" @click="onPush">
+            <text style="font-size:20px;font-weight:bold;color:#f0f0f0;">↑ 推送数据到手机</text>
+          </div>
+          <div style="width:100%;height:58px;background-color:#252525;border:1px solid #333333;border-radius:16px;align-items:center;justify-content:center;" @click="onPull">
+            <text style="font-size:20px;font-weight:bold;color:#f0f0f0;">↓ 从手机拉取数据</text>
+          </div>
+          <div style="width:100%;height:54px;background-color:#252525;border:1px solid #333333;border-radius:16px;align-items:center;justify-content:center;" @click="onPing">
+            <text style="font-size:18px;color:#cfcfcf;">测试握手连接 (Ping)</text>
+          </div>
+        </div>
+
+        <text if="{{ diagLine !== '' }}" style="font-size:15px;color:#808080;margin-top:12px;">{{ diagLine }}</text>
+      </div>
+
+      <!-- 训练模板 -->
+      <div if="{{ templates.length > 0 }}" style="width:100%;flex-direction:column;margin-bottom:22px;">
+        <text style="font-size:19px;font-weight:bold;color:#a8a8a8;margin-bottom:10px;padding-left:4px;">训练模板（{{ templates.length }}）</text>
+        <block for="{{ templates }}">
+          <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:16px 18px;margin-bottom:12px;flex-direction:row;align-items:center;justify-content:space-between;" @click="onStartTemplate($item)">
+            <text style="flex:1;font-size:22px;font-weight:bold;color:#f0f0f0;" lines="2">{{ $item.name }}</text>
+            <text style="font-size:18px;font-weight:bold;color:#4ade80;margin-left:10px;flex-shrink:0;">{{ $item.countLabel }}</text>
+          </div>
+        </block>
+      </div>
+
+      <!-- 训练项目列表 -->
+      <div style="width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:12px;padding-left:4px;">
+        <text style="font-size:19px;font-weight:bold;color:#a8a8a8;">全部项目（{{ filteredExercises.length }}）</text>
+        <div if="{{ exercises.length > 0 }}" class="manage-pill {{ manageMode ? 'manage-pill-active' : 'manage-pill-idle' }}" @click="onToggleManage">
+          <text class="manage-text {{ manageMode ? 'manage-text-active' : 'manage-text-idle' }}">{{ manageMode ? '完成' : '管理' }}</text>
+        </div>
+      </div>
+
+      <div style="width:100%;height:52px;margin-bottom:14px;">
+        <scroll scroll-x="true" style="width:100%;height:52px;">
+          <div style="flex-direction:row;align-items:center;gap:8px;">
+            <block for="{{ tagItems }}">
+              <div class="tag-pill {{ $item.active ? 'tag-pill-active' : 'tag-pill-idle' }}" @click="onSelectTag($item.label)">
+                <text class="tag-text {{ $item.active ? 'tag-text-active' : 'tag-text-idle' }}">{{ $item.label }}</text>
+              </div>
+            </block>
+          </div>
+        </scroll>
+      </div>
+
+      <block for="{{ filteredExercises }}">
+        <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:16px 18px;margin-bottom:12px;flex-direction:column;" @click="onExerciseCardClick($item)">
+          <div style="flex-direction:row;align-items:center;justify-content:space-between;">
+            <text style="flex:1;font-size:22px;font-weight:bold;color:#f0f0f0;" lines="2">{{ $item.name }}</text>
+            <text if="{{ !manageMode }}" style="font-size:18px;font-weight:bold;color:#4ade80;margin-left:10px;flex-shrink:0;">开练 →</text>
+            <div if="{{ manageMode }}" style="background-color:#2a1414;border:1px solid #5c2020;border-radius:999px;padding:6px 14px;margin-left:10px;flex-shrink:0;">
+              <text style="font-size:17px;font-weight:bold;color:#ef4444;">删除</text>
+            </div>
+          </div>
+          <text if="{{ $item.subText !== '' }}" style="font-size:18px;color:#b0b0b0;margin-top:6px;" lines="2">{{ $item.subText }}</text>
+        </div>
+      </block>
+
+      <div if="{{ filteredExercises.length === 0 }}" style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:24px 18px;align-items:center;justify-content:center;margin-bottom:12px;">
+        <text style="font-size:19px;color:#a0a0a0;text-align:center;">当前分类暂无训练项目</text>
+      </div>
+
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+  import router from '@blueos.app.appmanager.router'
+  import prompt from '@blueos.window.prompt'
+  import { deleteExercise, getExercises, getTemplates, initDefaultData, reloadDb } from '../../helper/db.js'
+  import { formatExerciseRef, formatRelativeDate } from '../../helper/format.js'
+  import {
+    getConnectionSnapshot,
+    initSync,
+    onSyncDataUpdated,
+    onSyncStatusChange,
+    pingPhone,
+    pullFromPhone,
+    pushToPhone,
+    refreshConnectionStatus,
+    syncBidirectional,
+  } from '../../helper/xlink-sync.js'
+
+  export default {
+    data: {
+      exercises: [],
+      filteredExercises: [],
+      templates: [],
+      tags: ['全部'],
+      tagItems: [{ label: '全部', active: true }],
+      activeTag: '全部',
+      syncing: false,
+      statusLabel: '检查连接中...',
+      statusDotClass: 'dot-idle',
+      versionLabel: '',
+      lastSyncLabel: '',
+      diagLine: '',
+      feedbackMessage: '',
+      feedbackIsError: false,
+      manageMode: false,
+      showDeleteConfirm: false,
+      deleteTargetId: null,
+      deleteTargetName: '',
+      deleting: false,
+    },
+
+    onBackPress() {
+      if (this.showDeleteConfirm) {
+        this.showDeleteConfirm = false
+        return true
+      }
+      if (this.manageMode) {
+        this.manageMode = false
+        return true
+      }
+      return false
+    },
+
+    onInit() {
+      initSync()
+      this._unsubStatus = onSyncStatusChange(snap => {
+        this.applyConnectionSnapshot(snap)
+      })
+      this._unsubData = onSyncDataUpdated(() => {
+        this.loadData().catch(() => {})
+      })
+      this.initialize()
+    },
+
+    onShow() {
+      refreshConnectionStatus().catch(() => {})
+      this.loadData().catch(() => {})
+    },
+
+    onDestroy() {
+      if (this._unsubStatus) this._unsubStatus()
+      if (this._unsubData) this._unsubData()
+    },
+
+    async initialize() {
+      await initDefaultData()
+      await this.loadData()
+      this.applyConnectionSnapshot(getConnectionSnapshot())
+      refreshConnectionStatus().catch(() => {})
+    },
+
+    applyConnectionSnapshot(snap) {
+      if (!snap) return
+      if (snap.appConnected) {
+        this.statusLabel = '手机端已连接'
+        this.statusDotClass = 'dot-connected'
+      } else if (snap.peerConnected) {
+        this.statusLabel = '蓝牙已连 · 待手机响应'
+        this.statusDotClass = 'dot-bt'
+      } else {
+        this.statusLabel = '未连接手机'
+        this.statusDotClass = 'dot-idle'
+      }
+
+      if (snap.phoneAppVersion != null && snap.phoneAppVersion > 0) {
+        this.versionLabel = '手机 v' + snap.phoneAppVersion
+      } else if (snap.phoneAppVersion === -1) {
+        this.versionLabel = '未检测到手机端'
+      } else {
+        this.versionLabel = ''
+      }
+
+      if (snap.lastSyncAt) {
+        const d = new Date(snap.lastSyncAt)
+        if (!Number.isNaN(d.getTime())) {
+          const hh = String(d.getHours()).padStart(2, '0')
+          const mm = String(d.getMinutes()).padStart(2, '0')
+          this.lastSyncLabel = formatRelativeDate(snap.lastSyncAt) + ' ' + hh + ':' + mm
+        }
+      }
+
+      if (snap.diagInfo) {
+        const parts = []
+        if (snap.diagInfo.peerDetail) parts.push(snap.diagInfo.peerDetail)
+        if (snap.diagInfo.readyDetail) parts.push(snap.diagInfo.readyDetail)
+        if (snap.diagInfo.versionDetail) parts.push(snap.diagInfo.versionDetail)
+        parts.push('rx=' + (snap.diagInfo.rxCount || 0) + '/tx=' + (snap.diagInfo.txCount || 0))
+        if (snap.diagInfo.lastRxType) parts.push(snap.diagInfo.lastRxType)
+        this.diagLine = parts.join(' · ')
+      }
+
+      if (snap.lastError && !this.feedbackMessage) {
+        this.feedbackMessage = snap.lastError
+        this.feedbackIsError = true
+      }
+    },
+
+    async loadData() {
+      await reloadDb()
+      const [exercises, templates] = await Promise.all([getExercises(), getTemplates()])
+      const tagSet = new Set(['全部'])
+      const prepared = []
+      for (let i = 0; i < exercises.length; i++) {
+        const ex = exercises[i]
+        const ref = formatExerciseRef(ex)
+        const tagText = Array.isArray(ex.tags) && ex.tags.length > 0 ? ex.tags.join('·') : ''
+        const prText = ex.maxWeight != null ? 'PR ' + ex.maxWeight + 'kg' : ''
+        const parts = []
+        if (tagText) parts.push(tagText)
+        if (ref) parts.push(ref)
+        if (prText) parts.push(prText)
+        prepared.push({
+          id: ex.id,
+          name: ex.name,
+          tags: ex.tags || [],
+          subText: parts.join(' | '),
+        })
+        if (Array.isArray(ex.tags)) {
+          for (let j = 0; j < ex.tags.length; j++) {
+            if (ex.tags[j]) tagSet.add(ex.tags[j])
+          }
+        }
+      }
+      this.exercises = prepared
+      this.tags = Array.from(tagSet)
+      this.applyTagFilter()
+
+      const tplList = []
+      for (let i = 0; i < templates.length; i++) {
+        const t = templates[i]
+        const count = Array.isArray(t.exerciseIds) ? t.exerciseIds.length : 0
+        tplList.push({
+          id: t.id,
+          name: t.name,
+          countLabel: count + ' 项 →',
+        })
+      }
+      this.templates = tplList
+    },
+
+    applyTagFilter() {
+      this.tagItems = this.tags.map(t => ({
+        label: t,
+        active: t === this.activeTag,
+      }))
+      if (this.activeTag === '全部') {
+        this.filteredExercises = this.exercises
+        return
+      }
+      this.filteredExercises = this.exercises.filter(
+        ex => Array.isArray(ex.tags) && ex.tags.indexOf(this.activeTag) !== -1,
+      )
+      if (this.filteredExercises.length === 0 && this.activeTag !== '全部') {
+        this.activeTag = '全部'
+        this.tagItems = this.tags.map(t => ({
+          label: t,
+          active: t === '全部',
+        }))
+        this.filteredExercises = this.exercises
+      }
+    },
+
+    onSelectTag(tag) {
+      this.activeTag = tag
+      this.applyTagFilter()
+    },
+
+    setFeedback(msg, isError) {
+      this.feedbackMessage = msg
+      this.feedbackIsError = Boolean(isError)
+    },
+
+    async onSyncBidirectional() {
+      if (this.syncing) return
+      this.syncing = true
+      this.setFeedback('正在双向同步...', false)
+      const res = await syncBidirectional()
+      this.syncing = false
+      if (res.success) {
+        const stats = res.pull && res.pull.stats
+        const summary = stats
+          ? '同步完成：新增 ' + stats.exercises + ' 项 / ' + stats.sessions + ' 记 / ' + stats.sets + ' 组'
+          : '双向同步完成 ✓'
+        this.setFeedback(summary, false)
+        await this.loadData()
+      } else {
+        this.setFeedback(res.error || '同步失败', true)
+      }
+    },
+
+    async onPush() {
+      if (this.syncing) return
+      this.syncing = true
+      this.setFeedback('正在推送到手机...', false)
+      const res = await pushToPhone()
+      this.syncing = false
+      if (res.success) {
+        this.setFeedback('推送成功 ✓', false)
+      } else {
+        this.setFeedback(res.error || '推送失败', true)
+      }
+    },
+
+    async onPull() {
+      if (this.syncing) return
+      this.syncing = true
+      this.setFeedback('正在从手机拉取...', false)
+      const res = await pullFromPhone()
+      this.syncing = false
+      if (res.success) {
+        const stats = res.stats
+        const msg = stats
+          ? '导入完成：+' + stats.exercises + ' 项 / +' + stats.sessions + ' 记 / +' + stats.sets + ' 组'
+          : '拉取完成 ✓'
+        this.setFeedback(msg, false)
+        await this.loadData()
+      } else {
+        this.setFeedback(res.error || '拉取失败', true)
+      }
+    },
+
+    async onPing() {
+      if (this.syncing) return
+      this.syncing = true
+      this.setFeedback('正在握手检测...', false)
+      const res = await pingPhone()
+      this.syncing = false
+      if (res.success) {
+        this.setFeedback('握手成功 ✓ (' + (res.rttMs || 0) + 'ms)', false)
+      } else {
+        this.setFeedback(res.error || '握手失败', true)
+      }
+    },
+
+    onStartTemplate(tpl) {
+      if (!tpl) return
+      global.__fitnessTemplateId = tpl.id
+      global.__fitnessInitialExerciseId = null
+      router.push({ uri: '/pages/WorkoutSession' })
+    },
+
+    onToggleManage() {
+      this.manageMode = !this.manageMode
+    },
+
+    onExerciseCardClick(ex) {
+      if (!ex) return
+      if (this.manageMode) {
+        this.deleteTargetId = ex.id
+        this.deleteTargetName = ex.name
+        this.showDeleteConfirm = true
+        return
+      }
+      this.onStartExercise(ex)
+    },
+
+    onCancelDelete() {
+      if (this.deleting) return
+      this.showDeleteConfirm = false
+      this.deleteTargetId = null
+      this.deleteTargetName = ''
+    },
+
+    async onConfirmDelete() {
+      if (this.deleting || this.deleteTargetId == null) return
+      const targetId = this.deleteTargetId
+      const targetName = this.deleteTargetName
+      this.deleting = true
+      try {
+        await deleteExercise(targetId)
+        this.showDeleteConfirm = false
+        this.deleteTargetId = null
+        this.deleteTargetName = ''
+        this.deleting = false
+        await this.loadData()
+        if (this.exercises.length === 0) {
+          this.manageMode = false
+        }
+        this.setFeedback('已从手表移除「' + targetName + '」（项目库以手机端为准）', false)
+        try {
+          prompt.showToast({ message: '已删除 ' + targetName })
+        } catch (_) {
+          // ignore
+        }
+      } catch (_) {
+        this.deleting = false
+        this.showDeleteConfirm = false
+        this.setFeedback('删除项目失败，请重试', true)
+      }
+    },
+
+    onStartExercise(ex) {
+      if (!ex) return
+      global.__fitnessTemplateId = null
+      global.__fitnessInitialExerciseId = ex.id
+      router.push({ uri: '/pages/WorkoutSession' })
+    },
+
+    onBack() {
+      router.back()
+    },
+  }
+</script>
+
+<style>
+  .sync-dot {
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin-right: 10px;
+    flex-shrink: 0;
+  }
+  .dot-connected {
+    background-color: #4ade80;
+  }
+  .dot-bt {
+    background-color: #f59e0b;
+  }
+  .dot-idle {
+    background-color: #707070;
+  }
+  .feedback-text {
+    font-size: 18px;
+    font-weight: bold;
+    margin-bottom: 12px;
+  }
+  .feedback-ok {
+    color: #4ade80;
+  }
+  .feedback-err {
+    color: #ef4444;
+  }
+  .tag-pill {
+    border-radius: 999px;
+    padding: 9px 18px;
+    flex-shrink: 0;
+  }
+  .tag-pill-active {
+    background-color: #4ade80;
+    border: 1px solid #4ade80;
+  }
+  .tag-pill-idle {
+    background-color: #1a1a1a;
+    border: 1px solid #333333;
+  }
+  .tag-text {
+    font-size: 18px;
+  }
+  .tag-text-active {
+    color: #09090b;
+    font-weight: bold;
+  }
+  .tag-text-idle {
+    color: #b8b8b8;
+  }
+  .manage-pill {
+    border-radius: 999px;
+    padding: 6px 14px;
+    flex-shrink: 0;
+  }
+  .manage-pill-idle {
+    background-color: #1a1a1a;
+    border: 1px solid #333333;
+  }
+  .manage-pill-active {
+    background-color: #14261c;
+    border: 1px solid #4ade80;
+  }
+  .manage-text {
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .manage-text-idle {
+    color: #d4d4d4;
+  }
+  .manage-text-active {
+    color: #4ade80;
+  }
+</style>

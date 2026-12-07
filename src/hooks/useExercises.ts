@@ -4,12 +4,13 @@ import { normalizeExerciseTags, type Exercise } from '../types'
 
 export function useExercises() {
   const exercises = useLiveQuery(() =>
-    db.exercises.orderBy('createdAt').reverse().toArray()
+    db.exercises.orderBy('createdAt').reverse().toArray(),
   ) ?? []
 
   const addExercise = async (name: string, data: Partial<Exercise> = {}) => {
     const exercise: Exercise = {
       name: name.trim(),
+      weightType: 'normal',
       createdAt: new Date(),
       ...data,
       tags: normalizeExerciseTags(data.tags),
@@ -25,9 +26,25 @@ export function useExercises() {
   }
 
   const deleteExercise = async (id: number) => {
-    // Delete related workout sets too
-    await db.workoutSets.where('exerciseId').equals(id).delete()
-    return db.exercises.delete(id)
+    await db.transaction('rw', [db.exercises, db.workoutSets, db.workoutTemplates], async () => {
+      await db.workoutSets.where('exerciseId').equals(id).delete()
+
+      const affectedTemplates = await db.workoutTemplates
+        .filter(tpl => tpl.exerciseIds.includes(id))
+        .toArray()
+
+      for (const tpl of affectedTemplates) {
+        if (tpl.id == null) continue
+        const nextIds = tpl.exerciseIds.filter(itemId => itemId !== id)
+        if (nextIds.length === 0) {
+          await db.workoutTemplates.delete(tpl.id)
+        } else {
+          await db.workoutTemplates.update(tpl.id, { exerciseIds: nextIds })
+        }
+      }
+
+      await db.exercises.delete(id)
+    })
   }
 
   return { exercises, addExercise, updateExercise, deleteExercise }

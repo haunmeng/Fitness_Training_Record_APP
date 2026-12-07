@@ -1,0 +1,57 @@
+{
+  "package": "com.gemn.fitness.watch",
+  "name": "健身训练",
+  "versionName": "1.1.0",
+  "versionCode": 16,
+  "icon": "/assets/images/logo.png",
+  "features": [
+    {
+      "name": "blueos.window.prompt"
+    },
+    {
+      "name": "blueos.app.appmanager.router"
+    },
+    {
+      "name": "blueos.storage.storage"
+    },
+    {
+      "name": "blueos.storage.file"
+    },
+    {
+      "name": "blueos.bluexlink.connectionManager"
+    },
+    {
+      "name": "blueos.hardware.vibrator.vibrator"
+    },
+    {
+      "name": "blueos.hardware.display.brightness"
+    }
+  ],
+  "deviceTypeList": [
+    "watch"
+  ],
+  "config": {
+    "designWidth": 466
+  },
+  "router": {
+    "entry": "pages/WorkoutHome",
+    "pages": {
+      "pages/WorkoutHome": {
+        "component": "index"
+      },
+      "pages/WorkoutSession": {
+        "component": "index",
+        "followHand": "disable"
+      },
+      "pages/WorkoutSummary": {
+        "component": "index"
+      },
+      "pages/Exercises": {
+        "component": "index"
+      }
+    }
+  },
+  "display": {
+    "backgroundColor": "#0f0f0f"
+  }
+}

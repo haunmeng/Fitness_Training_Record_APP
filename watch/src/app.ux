@@ -1,0 +1,14 @@
+<script>
+  import { initDefaultData } from './helper/db.js'
+  import { initSync, closeSync } from './helper/xlink-sync.js'
+
+  export default {
+    onCreate() {
+      initDefaultData().catch(function() {})
+      initSync()
+    },
+    onDestroy() {
+      closeSync()
+    },
+  }
+</script>

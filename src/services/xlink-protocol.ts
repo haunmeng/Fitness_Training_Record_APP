@@ -1,7 +1,9 @@
 /**
  * BlueXlink 同步消息协议
- * 与手表端 src/helper/xlink-sync.js 中的定义保持一致
+ * 与手表端 watch/src/helper/xlink-sync.js 中的定义保持一致
  */
+
+import type { RecordType, SetTag, WeightType } from '../types'
 
 // ===================== 消息类型 =====================
 
@@ -20,6 +22,8 @@ export const MSG_TYPE = {
   SYNC_PING: 'sync_ping',
   /** 心跳响应 */
   SYNC_PONG: 'sync_pong',
+  /** 分片传输 */
+  SYNC_CHUNK: 'sync_chunk',
 } as const
 
 export type SyncMessageType = (typeof MSG_TYPE)[keyof typeof MSG_TYPE]
@@ -30,6 +34,9 @@ export interface Exercise {
   id?: number
   name: string
   tags?: string[]
+  recordType?: RecordType
+  weightType?: WeightType
+  restSeconds?: number
   maxWeight?: number
   maxReps?: number
   maxSets?: number
@@ -39,11 +46,27 @@ export interface Exercise {
   createdAt: string
 }
 
+export interface CustomExerciseTag {
+  id?: number
+  name: string
+  color: string
+  createdAt: string
+}
+
+export interface WorkoutTemplate {
+  id?: number
+  name: string
+  exerciseIds: number[]
+  createdAt: string
+}
+
 export interface WorkoutSession {
   id?: number
   date: string
   completed: boolean
   note?: string
+  durationSeconds?: number
+  plannedExerciseIds?: number[]
 }
 
 export interface WorkoutSet {
@@ -54,6 +77,7 @@ export interface WorkoutSet {
   weight: number
   reps: number
   completed: boolean
+  setTag?: SetTag
 }
 
 /** 全量快照 — 与手表端 exportAllData() 格式一致 */
@@ -61,6 +85,8 @@ export interface SyncPayload {
   version: number
   exportedAt: string
   exercises: Exercise[]
+  customExerciseTags?: CustomExerciseTag[]
+  workoutTemplates?: WorkoutTemplate[]
   workoutSessions: WorkoutSession[]
   workoutSets: WorkoutSet[]
 }
@@ -83,13 +109,20 @@ export interface SyncAckPayload {
   exportedAt: string
 }
 
+export interface SyncChunkPayload {
+  transferId: string
+  index: number
+  total: number
+  data: string
+}
+
 // ===================== 工厂函数 =====================
 
-const DATA_VERSION = 1
+const DATA_VERSION = 2
 
 export function createMessage(
   type: SyncMessageType,
-  payload: SyncPayload | SyncErrorPayload | SyncAckPayload | null = null,
+  payload: SyncPayload | SyncErrorPayload | SyncAckPayload | SyncChunkPayload | null = null,
 ): SyncMessage {
   return {
     type,
@@ -121,6 +154,7 @@ export function validatePayload(payload: unknown): payload is SyncPayload {
   const p = payload as Record<string, unknown>
   return (
     typeof p.version === 'number' &&
+    p.version >= 1 &&
     typeof p.exportedAt === 'string' &&
     Array.isArray(p.exercises) &&
     Array.isArray(p.workoutSessions) &&
@@ -140,6 +174,28 @@ export const SYNC_STATUS = {
 
 export type SyncStatus = (typeof SYNC_STATUS)[keyof typeof SYNC_STATUS]
 
+export interface WatchSyncDiagnostics {
+  brand?: string
+  isVivoPhone?: boolean
+  originPackage?: string
+  watchPackage?: string
+  healthPackage?: string
+  healthInstalled?: boolean
+  healthDeviceVersion?: number
+  manifestAppId?: number
+  boundWatchCount?: number
+  permissionPass?: boolean
+  binderConnected?: boolean
+  initMessage?: string
+  deviceInfoCode?: number
+  deviceInfoData?: string
+  lastSendCode?: number
+  lastSendData?: string
+  rxCount?: number
+  lastRxType?: string
+  preferredTransport?: 'notify' | 'request'
+}
+
 export interface SyncStatusDetail {
   package?: string
   lastSync?: string
@@ -148,6 +204,7 @@ export interface SyncStatusDetail {
   message?: string
   code?: number
   reason?: string
+  diagnostics?: WatchSyncDiagnostics
 }
 
 export type StatusChangeCallback = (status: SyncStatus, detail: SyncStatusDetail) => void

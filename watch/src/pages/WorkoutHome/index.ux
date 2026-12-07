@@ -1,0 +1,314 @@
+<template>
+  <div style="width:100%;height:100%;background-color:#0f0f0f;">
+    <scroll scroll-y="true" bounces="true" style="width:100%;height:100%;">
+      <div style="width:100%;flex-direction:column;align-items:center;padding:50px 32px 112px;">
+
+      <!-- 顶部区：适配 466 圆屏顶部弧度，放大标题与状态胶囊 -->
+      <div style="width:312px;flex-direction:column;align-items:center;margin-bottom:20px;">
+        <text style="font-size:28px;font-weight:bold;color:#f0f0f0;text-align:center;">健身训练</text>
+        <text style="font-size:18px;color:#b0b0b0;text-align:center;margin-top:6px;" lines="2">{{ subtitleText }}</text>
+        <div style="flex-direction:row;align-items:center;justify-content:center;background-color:#1a1a1a;border:1px solid #333333;border-radius:999px;padding:8px 18px;margin-top:12px;" @click="onExercisesClick">
+          <div class="sync-dot {{ syncDotClass }}"></div>
+          <text style="font-size:17px;color:#d4d4d4;">{{ syncBadgeText }}</text>
+        </div>
+      </div>
+
+      <div if="{{ initializing }}" style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:16px;margin-bottom:14px;align-items:center;justify-content:center;">
+        <text style="font-size:18px;color:#b8b8b8;text-align:center;">正在准备数据...</text>
+      </div>
+
+      <div if="{{ initError !== '' }}" style="width:100%;background-color:#2a1414;border:1px solid #5c2020;border-radius:18px;padding:16px;margin-bottom:14px;align-items:center;justify-content:center;">
+        <text style="font-size:18px;color:#ef4444;text-align:center;">{{ initError }}</text>
+      </div>
+
+      <!-- 主按钮：大字号大触控区 -->
+      <div style="width:100%;height:72px;background-color:#4ade80;border-radius:22px;align-items:center;justify-content:center;margin-bottom:16px;" @click="onStartWorkout">
+        <text style="font-size:25px;font-weight:bold;color:#09090b;text-align:center;">{{ startLabel }}</text>
+      </div>
+
+      <!-- 双栏统计卡片 -->
+      <div style="width:100%;flex-direction:row;gap:12px;margin-bottom:14px;">
+        <div style="flex:1;background-color:#1a1a1a;border:1px solid #333333;border-radius:20px;flex-direction:column;align-items:center;padding:18px 10px;" @click="onExercisesClick">
+          <text style="font-size:18px;color:#a8a8a8;text-align:center;">训练项目</text>
+          <text style="font-size:40px;font-weight:bold;color:#f0f0f0;text-align:center;margin-top:6px;">{{ exerciseCount }}</text>
+        </div>
+        <div style="flex:1;background-color:#1a1a1a;border:1px solid #333333;border-radius:20px;flex-direction:column;align-items:center;padding:18px 10px;">
+          <text style="font-size:18px;color:#a8a8a8;text-align:center;">今日完成</text>
+          <text style="font-size:40px;font-weight:bold;color:#4ade80;text-align:center;margin-top:6px;">{{ todayCompleted }}</text>
+        </div>
+      </div>
+
+      <!-- 次级入口：项目、模板与同步 -->
+      <div style="width:100%;height:64px;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;align-items:center;justify-content:center;margin-bottom:22px;" @click="onExercisesClick">
+        <text style="font-size:20px;font-weight:bold;color:#f0f0f0;text-align:center;">项目、模板与手机同步</text>
+      </div>
+
+      <!-- 训练模板 -->
+      <div if="{{ templates.length > 0 }}" style="width:100%;flex-direction:column;margin-bottom:20px;">
+        <text style="font-size:19px;font-weight:bold;color:#a8a8a8;margin-bottom:10px;padding-left:4px;">训练模板</text>
+        <block for="{{ templates }}">
+          <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:16px 18px;margin-bottom:12px;flex-direction:row;align-items:center;justify-content:space-between;" @click="onStartTemplate($item)">
+            <text style="flex:1;font-size:22px;font-weight:bold;color:#f0f0f0;" lines="2">{{ $item.name }}</text>
+            <div style="background-color:#14261c;border-radius:999px;padding:6px 14px;margin-left:10px;flex-shrink:0;">
+              <text style="font-size:17px;font-weight:bold;color:#4ade80;">{{ $item.countLabel }}</text>
+            </div>
+          </div>
+        </block>
+      </div>
+
+      <!-- 最近训练：纵向展开双行卡片 -->
+      <text style="width:100%;font-size:19px;font-weight:bold;color:#a8a8a8;margin-bottom:10px;padding-left:4px;">最近训练</text>
+
+      <block for="{{ recentSessions }}">
+        <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:16px 18px;margin-bottom:12px;flex-direction:column;" @click="onSessionClick($item)">
+          <div style="width:100%;flex-direction:row;justify-content:space-between;align-items:center;">
+            <text style="flex:1;font-size:22px;font-weight:bold;color:#f0f0f0;" lines="1">{{ $item.dateText }}</text>
+            <div class="status-badge {{ $item.completed ? 'badge-done' : 'badge-progress' }}">
+              <text class="status-text {{ $item.completed ? 'text-done' : 'text-progress' }}">{{ $item.statusText }}</text>
+            </div>
+          </div>
+          <text style="font-size:18px;color:#b0b0b0;margin-top:6px;" lines="2">{{ $item.detailText }}</text>
+        </div>
+      </block>
+
+      <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:20px;flex-direction:column;align-items:center;justify-content:center;padding:24px 18px;" if="{{ !initializing && recentSessions.length === 0 }}">
+        <text style="font-size:20px;font-weight:bold;color:#b8b8b8;text-align:center;">还没有训练记录</text>
+        <text style="font-size:17px;color:#8c8c8c;text-align:center;margin-top:6px;">点击上方按钮开始第一次训练</text>
+      </div>
+
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+  import router from '@blueos.app.appmanager.router'
+  import {
+    getExerciseCount,
+    getRecentSessions,
+    getTemplates,
+    getTodayCompletedCount,
+    getTodaySession,
+    getWorkoutSets,
+    initDefaultData,
+    reloadDb,
+  } from '../../helper/db.js'
+  import { formatDurationClock, formatRelativeDate } from '../../helper/format.js'
+  import {
+    getConnectionSnapshot,
+    initSync,
+    onSyncDataUpdated,
+    onSyncStatusChange,
+    refreshConnectionStatus,
+  } from '../../helper/xlink-sync.js'
+
+  export default {
+    data: {
+      exerciseCount: 0,
+      todayCompleted: 0,
+      subtitleText: '今天还没有开始训练',
+      templates: [],
+      recentSessions: [],
+      startLabel: '开始训练',
+      initializing: true,
+      initError: '',
+      syncBadgeText: '检查手机连接',
+      syncDotClass: 'dot-idle',
+    },
+
+    onInit() {
+      initSync()
+      this._unsubStatus = onSyncStatusChange(snap => {
+        this.applySyncStatus(snap)
+      })
+      this._unsubData = onSyncDataUpdated(() => {
+        this.refreshData().catch(() => {})
+      })
+      this.initialize()
+    },
+
+    onShow() {
+      refreshConnectionStatus().catch(() => {})
+      if (!this.initializing) {
+        this.refreshData().catch(() => {})
+      }
+    },
+
+    onDestroy() {
+      if (this._unsubStatus) this._unsubStatus()
+      if (this._unsubData) this._unsubData()
+    },
+
+    applySyncStatus(snap) {
+      if (!snap) return
+      if (snap.appConnected) {
+        this.syncBadgeText = '手机端已连接'
+        this.syncDotClass = 'dot-connected'
+      } else if (snap.peerConnected) {
+        this.syncBadgeText = '蓝牙已连 · 点击同步'
+        this.syncDotClass = 'dot-bt'
+      } else {
+        this.syncBadgeText = '手机未连接'
+        this.syncDotClass = 'dot-idle'
+      }
+    },
+
+    async initialize() {
+      try {
+        await initDefaultData()
+        await this.refreshData()
+        this.applySyncStatus(getConnectionSnapshot())
+        refreshConnectionStatus().catch(() => {})
+        this.initializing = false
+      } catch (e) {
+        this.initializing = false
+        this.initError = '数据读取异常，请稍后重试'
+      }
+    },
+
+    async refreshData() {
+      await reloadDb()
+      const result = await Promise.all([
+        getExerciseCount(),
+        getTodayCompletedCount(),
+        getRecentSessions(8),
+        getTodaySession(),
+        getWorkoutSets(),
+        getTemplates(),
+      ])
+      const count = result[0]
+      const completed = result[1]
+      const sessions = result[2]
+      const inProgress = result[3]
+      const allSets = result[4]
+      const templates = result[5]
+
+      this.exerciseCount = count
+      this.todayCompleted = completed
+      this.startLabel = inProgress ? '继续训练' : '开始训练'
+      if (completed > 0 && inProgress) {
+        this.subtitleText = '已完成 ' + completed + ' 次 · 有训练进行中'
+      } else if (inProgress) {
+        this.subtitleText = '当前有进行中的训练'
+      } else if (completed > 0) {
+        this.subtitleText = '今日已完成 ' + completed + ' 次训练'
+      } else {
+        this.subtitleText = '今天还没有开始训练'
+      }
+
+      const tplList = []
+      for (let t = 0; t < templates.length; t++) {
+        const tpl = templates[t]
+        const ids = Array.isArray(tpl.exerciseIds) ? tpl.exerciseIds : []
+        tplList.push({
+          id: tpl.id,
+          name: tpl.name,
+          countLabel: ids.length + ' 项开练',
+        })
+      }
+      this.templates = tplList
+
+      const enriched = []
+      for (let i = 0; i < sessions.length; i++) {
+        const s = sessions[i]
+        const exerciseIds = []
+        let sessionSetCount = 0
+        for (let j = 0; j < allSets.length; j++) {
+          if (allSets[j].sessionId === s.id) {
+            sessionSetCount++
+            if (exerciseIds.indexOf(allSets[j].exerciseId) === -1) {
+              exerciseIds.push(allSets[j].exerciseId)
+            }
+          }
+        }
+        let detail = exerciseIds.length + ' 项 · ' + sessionSetCount + ' 组'
+        if (typeof s.durationSeconds === 'number' && s.durationSeconds > 0) {
+          detail += ' · ' + formatDurationClock(s.durationSeconds)
+        }
+        enriched.push({
+          id: s.id,
+          date: s.date,
+          completed: s.completed,
+          canResume: Boolean(inProgress && inProgress.id === s.id),
+          dateText: formatRelativeDate(s.date),
+          detailText: detail,
+          statusText: s.completed ? '已完成' : '进行中',
+        })
+      }
+      this.recentSessions = enriched
+    },
+
+    onStartWorkout() {
+      if (this.initializing) return
+      global.__fitnessTemplateId = null
+      global.__fitnessInitialExerciseId = null
+      router.push({ uri: '/pages/WorkoutSession' })
+    },
+
+    onStartTemplate(tpl) {
+      if (this.initializing || !tpl) return
+      global.__fitnessTemplateId = tpl.id
+      global.__fitnessInitialExerciseId = null
+      router.push({ uri: '/pages/WorkoutSession' })
+    },
+
+    onExercisesClick() {
+      router.push({ uri: '/pages/Exercises' })
+    },
+
+    onSessionClick(session) {
+      if (!session) return
+      if (session.canResume) {
+        global.__fitnessTemplateId = null
+        global.__fitnessInitialExerciseId = null
+        router.push({ uri: '/pages/WorkoutSession' })
+        return
+      }
+      global.__fitnessSummarySessionId = session.id
+      router.push({
+        uri: '/pages/WorkoutSummary',
+        params: { sessionId: String(session.id) },
+      })
+    },
+  }
+</script>
+
+<style>
+  .sync-dot {
+    width: 12px;
+    height: 12px;
+    border-radius: 6px;
+    margin-right: 8px;
+  }
+  .dot-connected {
+    background-color: #4ade80;
+  }
+  .dot-bt {
+    background-color: #f59e0b;
+  }
+  .dot-idle {
+    background-color: #707070;
+  }
+  .status-badge {
+    border-radius: 999px;
+    padding: 5px 12px;
+    flex-shrink: 0;
+    margin-left: 8px;
+  }
+  .badge-done {
+    background-color: #14261c;
+  }
+  .badge-progress {
+    background-color: #261d0d;
+  }
+  .status-text {
+    font-size: 16px;
+    font-weight: bold;
+  }
+  .text-done {
+    color: #4ade80;
+  }
+  .text-progress {
+    color: #f59e0b;
+  }
+</style>

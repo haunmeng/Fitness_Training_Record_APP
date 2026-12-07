@@ -19,6 +19,9 @@ android/gradle/
 android/gradlew
 android/gradlew.bat
 android/local.properties
+android/app/libs/*.aar
+*.keystore
+*.jks
 
 # Claude
 .claude/

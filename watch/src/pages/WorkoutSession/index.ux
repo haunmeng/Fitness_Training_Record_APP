@@ -1,0 +1,1228 @@
+<template>
+  <div style="height:100%;background-color:#0f0f0f;">
+
+    <!-- ============ 结束确认弹窗 ============ -->
+    <div if="{{ showFinish }}" style="width:100%;height:100%;background-color:#0f0f0f;">
+      <scroll scroll-y="true" bounces="true" style="width:100%;height:100%;">
+        <div style="width:100%;flex-direction:column;align-items:center;justify-content:center;padding:54px 32px 108px;">
+          <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:24px;flex-direction:column;align-items:center;padding:24px 18px;">
+            <text style="font-size:26px;font-weight:bold;color:#f0f0f0;text-align:center;margin-bottom:8px;" lines="1">结束本次训练</text>
+            <text if="{{ totalCompleted > 0 }}" style="font-size:20px;color:#b8b8b8;text-align:center;margin-bottom:22px;">已完成 {{ totalCompleted }} 组 · {{ timerDisplay }}</text>
+            <text if="{{ totalCompleted === 0 }}" style="font-size:19px;font-weight:bold;color:#f59e0b;text-align:center;margin-bottom:22px;">尚未记录任何组数 · {{ timerDisplay }}</text>
+            <div if="{{ totalCompleted > 0 }}" style="width:100%;flex-direction:column;align-items:center;gap:14px;">
+              <div style="width:100%;height:68px;background-color:#4ade80;border-radius:20px;align-items:center;justify-content:center;" @click="onFinishConfirm">
+                <text style="font-size:23px;font-weight:bold;color:#09090b;text-align:center;">保存训练</text>
+              </div>
+              <div style="width:100%;height:62px;background-color:#252525;border:1px solid #3b3b3b;border-radius:18px;align-items:center;justify-content:center;" @click="showFinish = false">
+                <text style="font-size:20px;font-weight:bold;color:#f0f0f0;text-align:center;">继续训练</text>
+              </div>
+              <div style="width:100%;height:60px;background-color:#2a1414;border:1px solid #5c2020;border-radius:18px;align-items:center;justify-content:center;" @click="onDiscard">
+                <text style="font-size:20px;font-weight:bold;color:#ef4444;text-align:center;">丢弃本次训练</text>
+              </div>
+            </div>
+            <div if="{{ totalCompleted === 0 }}" style="width:100%;flex-direction:column;align-items:center;gap:14px;">
+              <div style="width:100%;height:68px;background-color:#4ade80;border-radius:20px;align-items:center;justify-content:center;" @click="showFinish = false">
+                <text style="font-size:23px;font-weight:bold;color:#09090b;text-align:center;">继续训练</text>
+              </div>
+              <div style="width:100%;height:62px;background-color:#2a1414;border:1px solid #5c2020;border-radius:18px;align-items:center;justify-content:center;" @click="onDiscard">
+                <text style="font-size:20px;font-weight:bold;color:#ef4444;text-align:center;">放弃并删除空训练</text>
+              </div>
+              <div style="width:100%;height:54px;background-color:#252525;border:1px solid #3b3b3b;border-radius:18px;align-items:center;justify-content:center;" @click="onFinishConfirm">
+                <text style="font-size:18px;color:#b8b8b8;text-align:center;">仍要保存空记录</text>
+              </div>
+            </div>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ============ 选择项目弹窗（全屏上下滑动大字列表） ============ -->
+    <div if="{{ showPicker }}" style="width:100%;height:100%;background-color:#0f0f0f;">
+      <scroll scroll-y="true" bounces="true" style="width:100%;height:100%;">
+        <div style="width:100%;flex-direction:column;align-items:center;padding:50px 32px 112px;">
+          <div style="width:316px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:16px;">
+            <div style="background-color:#1a1a1a;border:1px solid #333333;border-radius:999px;padding:9px 16px;" @click="showPicker = false">
+              <text style="font-size:17px;font-weight:bold;color:#f0f0f0;">← 取消</text>
+            </div>
+            <text style="font-size:23px;font-weight:bold;color:#f0f0f0;">选择项目</text>
+            <div style="width:68px;"></div>
+          </div>
+
+          <!-- 横向滚动标签筛选条 -->
+          <div style="width:100%;height:50px;margin-bottom:14px;">
+            <scroll scroll-x="true" style="width:100%;height:50px;">
+              <div style="flex-direction:row;align-items:center;gap:8px;">
+                <block for="{{ pickerTagItems }}">
+                  <div class="tag-pill {{ $item.active ? 'tag-pill-active' : 'tag-pill-idle' }}" @click="onPickerTag($item.label)">
+                    <text class="tag-text {{ $item.active ? 'tag-text-active' : 'tag-text-idle' }}">{{ $item.label }}</text>
+                  </div>
+                </block>
+              </div>
+            </scroll>
+          </div>
+
+          <block for="{{ filteredPickerExercises }}">
+            <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;flex-direction:column;justify-content:center;padding:16px 18px;margin-bottom:12px;" @click="onSelectExercise($item)">
+              <text style="font-size:22px;font-weight:bold;color:#f0f0f0;" lines="2">{{ $item.name }}</text>
+              <text style="font-size:18px;color:#a8a8a8;margin-top:6px;" lines="2" if="{{ $item.weightHint !== '' }}">{{ $item.weightHint }}</text>
+            </div>
+          </block>
+
+          <div style="width:320px;height:64px;background-color:#252525;border:1px solid #333333;border-radius:20px;align-items:center;justify-content:center;margin-top:8px;" @click="showPicker = false">
+            <text style="font-size:21px;font-weight:bold;color:#f0f0f0;text-align:center;">返回训练</text>
+          </div>
+        </div>
+      </scroll>
+    </div>
+
+    <!-- ============ 主训练页面（纵向排布，大字大按钮） ============ -->
+    <div if="{{ !showFinish && !showPicker }}" style="width:100%;height:100%;background-color:#0f0f0f;">
+      <scroll scroll-y="true" bounces="true" style="width:100%;height:100%;">
+        <div style="width:100%;flex-direction:column;align-items:center;padding:48px 30px 116px;">
+
+        <div if="{{ initializing }}" style="width:384px;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:16px;margin-bottom:14px;align-items:center;justify-content:center;">
+          <text style="font-size:18px;color:#b8b8b8;text-align:center;">正在准备训练...</text>
+        </div>
+        <div if="{{ initError !== '' }}" style="width:384px;background-color:#2a1414;border:1px solid #5c2020;border-radius:18px;padding:16px;margin-bottom:14px;align-items:center;justify-content:center;">
+          <text style="font-size:18px;color:#ef4444;text-align:center;">{{ initError }}</text>
+        </div>
+
+        <!-- 顶部栏：返回 + 总用时 + 结束按钮（适配圆屏顶部弧度） -->
+        <div style="width:316px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:16px;">
+          <div style="background-color:#1a1a1a;border:1px solid #333333;border-radius:999px;padding:9px 16px;" @click="onBackClick">
+            <text style="font-size:17px;font-weight:bold;color:#f0f0f0;">← 返回</text>
+          </div>
+          <text style="font-size:26px;font-family:monospace;font-weight:bold;color:#f0f0f0;">{{ timerDisplay }}</text>
+          <div style="background-color:#4ade80;border-radius:999px;padding:9px 18px;" @click="onFinishClick">
+            <text style="font-size:17px;font-weight:bold;color:#09090b;">结束</text>
+          </div>
+        </div>
+
+        <!-- 当前项目名称与已完成组数（首屏醒目位置） -->
+        <div style="width:384px;flex-direction:column;align-items:center;margin-bottom:14px;">
+          <text style="font-size:28px;font-weight:bold;color:#4ade80;text-align:center;" lines="2">{{ currentName }}</text>
+          <text if="{{ currentHint !== '' }}" style="font-size:18px;color:#b8b8b8;text-align:center;margin-top:6px;" lines="2">{{ currentHint }}</text>
+
+          <div style="flex-direction:row;align-items:center;justify-content:center;gap:14px;margin-top:10px;">
+            <text style="font-size:20px;font-weight:bold;color:#f0f0f0;">已完成 {{ setDots.length }} 组</text>
+            <div if="{{ setDots.length > 0 }}" style="background-color:#2a1414;border:1px solid #5c2020;border-radius:999px;padding:6px 16px;" @click="onUndoLastSet">
+              <text style="font-size:17px;font-weight:bold;color:#ef4444;">撤回</text>
+            </div>
+          </div>
+
+          <div if="{{ setDots.length > 0 }}" style="flex-direction:row;flex-wrap:wrap;gap:8px;margin-top:10px;justify-content:center;">
+            <block for="{{ setDots }}">
+              <div style="width:14px;height:14px;border-radius:7px;background-color:#4ade80;"></div>
+            </block>
+          </div>
+        </div>
+
+        <!-- 休息倒计时卡片（纵向展开，按钮大易点按） -->
+        <div if="{{ restTimer > 0 }}" style="width:384px;background-color:#14261c;border:1px solid #2b6b45;border-radius:20px;flex-direction:column;padding:14px 16px;margin-bottom:14px;">
+          <div style="width:100%;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:10px;">
+            <text style="font-size:18px;font-weight:bold;color:#86efac;">组间休息中</text>
+            <text style="font-size:32px;font-weight:bold;color:#4ade80;">{{ restTimer }}s</text>
+          </div>
+          <div style="width:100%;flex-direction:row;align-items:center;gap:10px;">
+            <div style="flex:1;height:48px;border-radius:14px;background-color:#252525;border:1px solid #333333;align-items:center;justify-content:center;" @click="onRestDown">
+              <text style="font-size:19px;font-weight:bold;color:#f0f0f0;">−15s</text>
+            </div>
+            <div style="flex:1;height:48px;border-radius:14px;background-color:#252525;border:1px solid #333333;align-items:center;justify-content:center;" @click="onRestUp">
+              <text style="font-size:19px;font-weight:bold;color:#f0f0f0;">+15s</text>
+            </div>
+            <div style="flex:1;height:48px;border-radius:14px;background-color:#252525;border:1px solid #333333;align-items:center;justify-content:center;" @click="onSkipRest">
+              <text style="font-size:19px;font-weight:bold;color:#d4d4d4;">跳过</text>
+            </div>
+          </div>
+        </div>
+
+        <!-- 休息时长设定（未倒计时） -->
+        <div if="{{ restTimer === 0 }}" style="width:384px;height:60px;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;flex-direction:row;align-items:center;justify-content:space-between;padding:0 16px;margin-bottom:14px;">
+          <text style="font-size:19px;color:#b8b8b8;">组间休息</text>
+          <div style="flex-direction:row;align-items:center;gap:12px;">
+            <div style="width:46px;height:46px;border-radius:14px;background-color:#252525;border:1px solid #333333;align-items:center;justify-content:center;" @click="onRestDown">
+              <text style="font-size:24px;font-weight:bold;color:#f0f0f0;">−</text>
+            </div>
+            <text style="font-size:22px;font-weight:bold;color:#f0f0f0;min-width:60px;text-align:center;">{{ restDuration }}s</text>
+            <div style="width:46px;height:46px;border-radius:14px;background-color:#252525;border:1px solid #333333;align-items:center;justify-content:center;" @click="onRestUp">
+              <text style="font-size:24px;font-weight:bold;color:#f0f0f0;">+</text>
+            </div>
+          </div>
+        </div>
+
+        <!-- 数值输入卡片：超大字号与加减按键 -->
+        <div if="{{ selectedId !== null }}" style="width:384px;background-color:#1a1a1a;border:1px solid #333333;border-radius:22px;flex-direction:column;align-items:center;padding:18px 16px;margin-bottom:16px;">
+
+          <!-- 组标记（正式 / 热身 / 力竭） -->
+          <div style="width:100%;flex-direction:row;gap:10px;justify-content:center;margin-bottom:18px;">
+            <block for="{{ setTagOptions }}">
+              <div class="set-tag-pill {{ $item.active ? 'set-tag-active' : 'set-tag-idle' }}" @click="onSelectSetTag($item.id)">
+                <text class="set-tag-text {{ $item.active ? 'set-tag-text-active' : 'set-tag-text-idle' }}">{{ $item.label }}</text>
+              </div>
+            </block>
+          </div>
+
+          <!-- 主数值（重量 kg / 距离 km） -->
+          <div if="{{ showPrimaryField }}" style="width:100%;flex-direction:column;align-items:center;margin-bottom:16px;">
+            <div style="width:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:0 8px;margin-bottom:8px;">
+              <text style="font-size:19px;color:#b0b0b0;">{{ primaryLabel }}</text>
+              <div if="{{ currentRecordType !== 'cardio' }}" style="background-color:#14261c;border:1px solid #2b6b45;border-radius:999px;padding:5px 12px;" @click="onCycleWeightStep">
+                <text style="font-size:16px;font-weight:bold;color:#4ade80;">步进 {{ weightStep }}kg ↻</text>
+              </div>
+            </div>
+            <div style="width:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:0 6px;">
+              <div style="width:68px;height:68px;border-radius:20px;background-color:#252525;border:1px solid #383838;align-items:center;justify-content:center;" @click="onPrimaryDown">
+                <text style="font-size:34px;font-weight:bold;color:#f0f0f0;">−</text>
+              </div>
+              <text style="font-size:46px;font-weight:bold;color:#f0f0f0;text-align:center;">{{ weight }}</text>
+              <div style="width:68px;height:68px;border-radius:20px;background-color:#252525;border:1px solid #383838;align-items:center;justify-content:center;" @click="onPrimaryUp">
+                <text style="font-size:34px;font-weight:bold;color:#f0f0f0;">+</text>
+              </div>
+            </div>
+          </div>
+
+          <!-- 次数值（次数 / 计时秒数 / 有氧分钟） -->
+          <div style="width:100%;flex-direction:column;align-items:center;">
+            <text style="font-size:19px;color:#b0b0b0;text-align:center;margin-bottom:8px;">{{ secondaryLabel }}</text>
+            <div style="width:100%;flex-direction:row;align-items:center;justify-content:space-between;padding:0 6px;">
+              <div style="width:68px;height:68px;border-radius:20px;background-color:#252525;border:1px solid #383838;align-items:center;justify-content:center;" @click="onSecondaryDown">
+                <text style="font-size:34px;font-weight:bold;color:#f0f0f0;">−</text>
+              </div>
+              <text style="font-size:46px;font-weight:bold;color:#f0f0f0;text-align:center;">{{ reps }}</text>
+              <div style="width:68px;height:68px;border-radius:20px;background-color:#252525;border:1px solid #383838;align-items:center;justify-content:center;" @click="onSecondaryUp">
+                <text style="font-size:34px;font-weight:bold;color:#f0f0f0;">+</text>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 主操作按钮：完成一组 -->
+        <div if="{{ selectedId !== null }}" style="width:384px;height:72px;background-color:#4ade80;border-radius:22px;align-items:center;justify-content:center;margin-bottom:20px;" @click="onCompleteSet">
+          <text style="font-size:25px;font-weight:bold;color:#09090b;text-align:center;">完成一组</text>
+        </div>
+
+        <div if="{{ selectedId === null && !initializing }}" style="width:384px;height:72px;background-color:#4ade80;border-radius:22px;align-items:center;justify-content:center;margin-bottom:20px;" @click="onAddExercise">
+          <text style="font-size:23px;font-weight:bold;color:#09090b;text-align:center;">选择首个训练项目</text>
+        </div>
+
+        <!-- 本项已记各组明细（上下滑动核对每组重量与次数） -->
+        <div if="{{ currentSetItems.length > 0 }}" style="width:384px;flex-direction:column;margin-bottom:20px;">
+          <text style="font-size:19px;font-weight:bold;color:#a8a8a8;margin-bottom:10px;padding-left:4px;">本项已记各组（{{ currentSetItems.length }}）</text>
+          <block for="{{ currentSetItems }}">
+            <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:16px;padding:12px 16px;margin-bottom:8px;flex-direction:row;align-items:center;justify-content:space-between;">
+              <text style="font-size:18px;color:#a8a8a8;">第 {{ $item.setNumber }} 组</text>
+              <div style="flex-direction:row;align-items:center;gap:8px;">
+                <text if="{{ $item.tagLabel !== '' }}" style="font-size:15px;font-weight:bold;color:#4ade80;">{{ $item.tagLabel }}</text>
+                <text style="font-size:20px;font-weight:bold;color:#f0f0f0;">{{ $item.metricText }}</text>
+              </div>
+            </div>
+          </block>
+        </div>
+
+        <!-- 已加入项目切换区（纵向大卡片列表） -->
+        <div style="width:384px;flex-direction:column;">
+          <text if="{{ activeExercises.length > 0 }}" style="font-size:19px;font-weight:bold;color:#a8a8a8;margin-bottom:10px;padding-left:4px;">本次训练项目</text>
+          <block for="{{ activeExercises }}">
+            <div class="ex-chip {{ $item.active ? 'ex-chip-active' : 'ex-chip-idle' }}" @click="onSwitchExercise($item.exerciseId)">
+              <text class="ex-chip-name {{ $item.active ? 'ex-chip-name-active' : 'ex-chip-name-idle' }}" lines="2">{{ $item.name }}</text>
+              <text class="ex-chip-count {{ $item.active ? 'ex-chip-count-active' : 'ex-chip-count-idle' }}">{{ $item.setLabel }}</text>
+            </div>
+          </block>
+          <div style="width:100%;height:62px;border-radius:18px;background-color:#1a1a1a;border:1px dashed #4ade80;align-items:center;justify-content:center;margin-top:2px;" @click="onAddExercise">
+            <text style="font-size:20px;font-weight:bold;color:#4ade80;text-align:center;">+ 添加训练项目</text>
+          </div>
+        </div>
+
+        </div>
+      </scroll>
+    </div>
+
+  </div>
+</template>
+
+<script>
+  import router from '@blueos.app.appmanager.router'
+  import prompt from '@blueos.window.prompt'
+  import vibrator from '@blueos.hardware.vibrator.vibrator'
+  import brightness from '@blueos.hardware.display.brightness'
+  import {
+    addWorkoutSet,
+    createSession,
+    deleteLastExerciseSet,
+    discardSession,
+    finishSession,
+    getExercises,
+    getPreference,
+    getPreviousExerciseSets,
+    getSessionById,
+    getSessionSets,
+    getTemplates,
+    initDefaultData,
+    setPreference,
+  } from '../../helper/db.js'
+  import {
+    formatDurationClock,
+    formatExerciseRef,
+    formatSetMetrics,
+    formatSetTagLabel,
+    getRecordType,
+    RECORD_TYPES,
+  } from '../../helper/format.js'
+  import { trySilentPushToPhone } from '../../helper/xlink-sync.js'
+
+  const REST_KEY = 'fitness_rest_duration'
+  const WEIGHT_STEP_KEY = 'fitness_weight_step'
+  const WEIGHT_STEPS = [1, 2.5, 5]
+
+  function setScreenKeepOn(enabled) {
+    try {
+      brightness.setKeepScreenOn({
+        keepScreenOn: Boolean(enabled),
+        fail() {},
+      })
+    } catch (_) {
+      // ignore unsupported in simulator
+    }
+  }
+
+  function vibrateShort() {
+    try {
+      vibrator.vibrate({ mode: 'short' })
+    } catch (_) {
+      // ignore unsupported in simulator
+    }
+  }
+
+  let nextRuntimeId = 0
+  const sessionRuntimes = new Map()
+
+  function getRuntime(vm) {
+    const id = vm && typeof vm._instId === 'number' ? vm._instId : 0
+    if (!id) return null
+    return sessionRuntimes.get(id) || null
+  }
+
+  function ensureRuntime(vm) {
+    let rt = getRuntime(vm)
+    if (!rt) {
+      const id = ++nextRuntimeId
+      vm._instId = id
+      rt = {
+        saveChain: Promise.resolve(),
+        submitting: false,
+        destroyed: false,
+        dirtyInputForSelected: false,
+        initTimer: null,
+        ticker: null,
+        unlockTimer: null,
+        startedAtMs: Date.now(),
+        restEndsAt: 0,
+      }
+      sessionRuntimes.set(id, rt)
+    }
+    return rt
+  }
+
+  function enqueueRuntimeSave(vm, task) {
+    const rt = ensureRuntime(vm)
+    const run = rt.saveChain.then(task, task)
+    rt.saveChain = run.catch(() => {})
+    return run
+  }
+
+  function clearRuntimeTimers(rt) {
+    if (!rt) return
+    if (rt.initTimer) {
+      clearTimeout(rt.initTimer)
+      rt.initTimer = null
+    }
+    if (rt.ticker) {
+      clearInterval(rt.ticker)
+      rt.ticker = null
+    }
+    if (rt.unlockTimer) {
+      clearTimeout(rt.unlockTimer)
+      rt.unlockTimer = null
+    }
+  }
+
+  export default {
+    data: {
+      sessionId: null,
+      selectedId: null,
+      weight: '20',
+      reps: '10',
+      setTag: 'normal',
+      setTagOptions: [
+        { id: 'normal', label: '正式组', active: true },
+        { id: 'warmup', label: '热身组', active: false },
+        { id: 'failure', label: '力竭组', active: false },
+      ],
+      timerSeconds: 0,
+      timerDisplay: '00:00',
+      restTimer: 0,
+      restDuration: 90,
+      activeExercises: [],
+      allExercises: [],
+      pickerTags: ['全部', '胸部', '背部', '腿部', '肩部', '手臂', '核心', '有氧'],
+      pickerTagItems: [{ label: '全部', active: true }],
+      pickerTag: '全部',
+      filteredPickerExercises: [],
+      showPicker: false,
+      showFinish: false,
+      currentName: '请选择项目',
+      currentHint: '',
+      currentRecordType: 'weight_reps',
+      showPrimaryField: true,
+      primaryLabel: '重量 (kg)',
+      secondaryLabel: '次数',
+      weightStep: 2.5,
+      setDots: [],
+      currentSetItems: [],
+      totalCompleted: 0,
+      initializing: true,
+      initError: '',
+    },
+
+    onInit() {
+      const rt = ensureRuntime(this)
+      setScreenKeepOn(true)
+      rt.initTimer = setTimeout(() => {
+        rt.initTimer = null
+        if (!rt.destroyed) {
+          this.initialize()
+        }
+      }, 0)
+    },
+
+    onShow() {
+      const rt = getRuntime(this)
+      if (rt && !rt.destroyed && !rt.submitting) {
+        setScreenKeepOn(true)
+      }
+    },
+
+    onHide() {
+      setScreenKeepOn(false)
+    },
+
+    onBackPress() {
+      if (this.showPicker) {
+        this.showPicker = false
+        return true
+      }
+      if (this.showFinish) {
+        this.showFinish = false
+        return true
+      }
+      return false
+    },
+
+    onDestroy() {
+      setScreenKeepOn(false)
+      const rt = getRuntime(this)
+      if (rt) {
+        rt.destroyed = true
+        clearRuntimeTimers(rt)
+        sessionRuntimes.delete(this._instId)
+      }
+    },
+
+    async initialize() {
+      try {
+        const setup = await Promise.all([
+          this.loadRestDuration(),
+          initDefaultData(),
+          getExercises(),
+          getTemplates(),
+          this.loadWeightStep(),
+        ])
+        if (setup[0]) this.restDuration = setup[0]
+        if (setup[4]) this.weightStep = setup[4]
+        const exercises = setup[2]
+        const templates = setup[3]
+        this.prepareAllExercises(exercises)
+
+        const templateId = global.__fitnessTemplateId || null
+        const initialExId = global.__fitnessInitialExerciseId || null
+        global.__fitnessTemplateId = null
+        global.__fitnessInitialExerciseId = null
+
+        let plannedIds = []
+        if (templateId) {
+          for (let i = 0; i < templates.length; i++) {
+            if (templates[i].id === templateId && Array.isArray(templates[i].exerciseIds)) {
+              plannedIds = templates[i].exerciseIds.slice()
+              break
+            }
+          }
+        } else if (initialExId) {
+          plannedIds = [initialExId]
+        }
+
+        const rt = ensureRuntime(this)
+        const id = await createSession(plannedIds)
+        if (rt.destroyed) return
+        this.sessionId = id
+
+        await this.restoreActiveExercises(id, exercises, plannedIds)
+        if (rt.destroyed) return
+
+        const sessionObj = await getSessionById(id)
+        if (rt.destroyed) return
+        const baseStarted =
+          sessionObj && sessionObj.date && !Number.isNaN(new Date(sessionObj.date).getTime())
+            ? new Date(sessionObj.date).getTime()
+            : Date.now()
+        rt.startedAtMs = baseStarted
+
+        if (rt.ticker) clearInterval(rt.ticker)
+        rt.ticker = setInterval(() => {
+          if (rt.destroyed) return
+          const elapsed = Math.max(0, Math.floor((Date.now() - rt.startedAtMs) / 1000))
+          if (elapsed !== this.timerSeconds) {
+            this.timerSeconds = elapsed
+            this.timerDisplay = formatDurationClock(elapsed)
+          }
+          if (rt.restEndsAt) {
+            const remaining = Math.max(0, Math.ceil((rt.restEndsAt - Date.now()) / 1000))
+            if (remaining !== this.restTimer) this.restTimer = remaining
+            if (remaining === 0) {
+              rt.restEndsAt = 0
+              this.notifyRestComplete()
+            }
+          }
+        }, 1000)
+
+        this.initializing = false
+      } catch (e) {
+        this.initializing = false
+        this.initError = '训练初始化失败，请返回重试'
+      }
+    },
+
+    prepareAllExercises(list) {
+      const prepared = []
+      const tagSet = new Set(['全部'])
+      for (let i = 0; i < list.length; i++) {
+        const ex = list[i]
+        ex.weightHint = formatExerciseRef(ex)
+        prepared.push(ex)
+        if (Array.isArray(ex.tags)) {
+          for (let j = 0; j < ex.tags.length; j++) {
+            if (ex.tags[j]) tagSet.add(ex.tags[j])
+          }
+        }
+      }
+      this.allExercises = prepared
+      this.pickerTags = Array.from(tagSet)
+      this.applyPickerFilter()
+    },
+
+    applyPickerFilter() {
+      this.pickerTagItems = this.pickerTags.map(t => ({
+        label: t,
+        active: t === this.pickerTag,
+      }))
+      if (this.pickerTag === '全部') {
+        this.filteredPickerExercises = this.allExercises
+        return
+      }
+      this.filteredPickerExercises = this.allExercises.filter(
+        ex => Array.isArray(ex.tags) && ex.tags.indexOf(this.pickerTag) !== -1,
+      )
+    },
+
+    onPickerTag(tag) {
+      this.pickerTag = tag
+      this.applyPickerFilter()
+    },
+
+    async restoreActiveExercises(sessionId, exercises, plannedIds) {
+      const [sessionSets, sessionObj] = await Promise.all([
+        getSessionSets(sessionId),
+        getSessionById(sessionId),
+      ])
+
+      const exById = new Map()
+      for (let i = 0; i < exercises.length; i++) {
+        exById.set(exercises[i].id, exercises[i])
+      }
+
+      const activeMap = new Map()
+      const orderedIds = []
+
+      const seedIds = []
+      if (Array.isArray(plannedIds) && plannedIds.length > 0) {
+        for (let i = 0; i < plannedIds.length; i++) seedIds.push(plannedIds[i])
+      } else if (sessionObj && Array.isArray(sessionObj.plannedExerciseIds)) {
+        for (let i = 0; i < sessionObj.plannedExerciseIds.length; i++) {
+          seedIds.push(sessionObj.plannedExerciseIds[i])
+        }
+      }
+
+      for (let i = 0; i < seedIds.length; i++) {
+        const ex = exById.get(seedIds[i])
+        if (ex && !activeMap.has(ex.id)) {
+          activeMap.set(ex.id, { exercise: ex, sets: [] })
+          orderedIds.push(ex.id)
+        }
+      }
+
+      for (let i = 0; i < sessionSets.length; i++) {
+        const s = sessionSets[i]
+        const ex = exById.get(s.exerciseId)
+        if (!ex) continue
+        if (!activeMap.has(ex.id)) {
+          activeMap.set(ex.id, { exercise: ex, sets: [] })
+          orderedIds.push(ex.id)
+        }
+        activeMap.get(ex.id).sets.push(s)
+      }
+
+      let preferredId = null
+      if (Array.isArray(plannedIds) && plannedIds.length > 0) {
+        for (let i = 0; i < plannedIds.length; i++) {
+          if (activeMap.has(plannedIds[i])) {
+            preferredId = plannedIds[i]
+            break
+          }
+        }
+      }
+      if (preferredId == null && orderedIds.length > 0) {
+        preferredId = orderedIds[0]
+      }
+
+      const list = []
+      let total = 0
+      let selectedEntry = null
+      for (let i = 0; i < orderedIds.length; i++) {
+        const entry = activeMap.get(orderedIds[i])
+        total += entry.sets.length
+        const isSelected = entry.exercise.id === preferredId
+        if (isSelected) selectedEntry = entry
+        list.push({
+          exercise: entry.exercise,
+          exerciseId: entry.exercise.id,
+          name: entry.exercise.name,
+          sets: entry.sets,
+          setCount: entry.sets.length,
+          setLabel: entry.sets.length + ' 组',
+          active: isSelected,
+        })
+      }
+
+      this.activeExercises = list
+      this.totalCompleted = total
+      if (selectedEntry) {
+        this.applySelectedExercise(selectedEntry.exercise)
+      } else if (list.length > 0) {
+        this.applySelectedExercise(list[0].exercise)
+      }
+    },
+
+    notifyRestComplete() {
+      try {
+        vibrator.start({
+          priority: 0,
+          duration: 280,
+          interval: 150,
+          count: 2,
+          fail() {
+            vibrator.vibrate({ mode: 'long' })
+          },
+        })
+      } catch (_) {
+        try {
+          vibrator.vibrate({ mode: 'long' })
+        } catch (__) {
+          // ignore vibrator unsupported in simulator
+        }
+      }
+      try {
+        prompt.showToast({ message: '休息结束，开始下一组' })
+      } catch (_) {
+        // ignore
+      }
+    },
+
+    loadRestDuration() {
+      return getPreference(REST_KEY)
+        .then(d => parseInt(d, 10) || null)
+        .catch(() => null)
+    },
+
+    saveRestDuration(val) {
+      setPreference(REST_KEY, String(val)).catch(() => {})
+    },
+
+    loadWeightStep() {
+      return getPreference(WEIGHT_STEP_KEY)
+        .then(raw => {
+          const parsed = Number(raw)
+          return WEIGHT_STEPS.indexOf(parsed) !== -1 ? parsed : null
+        })
+        .catch(() => null)
+    },
+
+    onCycleWeightStep() {
+      const idx = WEIGHT_STEPS.indexOf(this.weightStep)
+      const next = WEIGHT_STEPS[(idx + 1) % WEIGHT_STEPS.length]
+      this.weightStep = next
+      setPreference(WEIGHT_STEP_KEY, String(next)).catch(() => {})
+    },
+
+    onRestUp() {
+      const rt = ensureRuntime(this)
+      let v = this.restDuration + 15
+      if (v > 300) v = 300
+      this.restDuration = v
+      if (rt.restEndsAt) {
+        rt.restEndsAt += 15000
+        this.restTimer = Math.max(1, Math.ceil((rt.restEndsAt - Date.now()) / 1000))
+      }
+      this.saveRestDuration(v)
+    },
+
+    onRestDown() {
+      const rt = ensureRuntime(this)
+      let v = this.restDuration - 15
+      if (v < 15) v = 15
+      this.restDuration = v
+      if (rt.restEndsAt) {
+        rt.restEndsAt = Math.max(Date.now() + 1000, rt.restEndsAt - 15000)
+        this.restTimer = Math.max(1, Math.ceil((rt.restEndsAt - Date.now()) / 1000))
+      }
+      this.saveRestDuration(v)
+    },
+
+    onSkipRest() {
+      const rt = ensureRuntime(this)
+      rt.restEndsAt = 0
+      this.restTimer = 0
+    },
+
+    applySelectedExercise(exercise) {
+      if (!exercise) return
+      const rt = ensureRuntime(this)
+      rt.dirtyInputForSelected = false
+      this.selectedId = exercise.id
+      const recordType = getRecordType(exercise)
+      this.currentRecordType = recordType
+      this.currentName = exercise.name
+
+      let sessionLastSet = null
+      for (let i = 0; i < this.activeExercises.length; i++) {
+        const ae = this.activeExercises[i]
+        if (ae.exerciseId === exercise.id && ae.sets.length > 0) {
+          sessionLastSet = ae.sets[ae.sets.length - 1]
+          break
+        }
+      }
+
+      if (recordType === RECORD_TYPES.REPS_ONLY) {
+        this.showPrimaryField = false
+        this.secondaryLabel = '次数'
+        this.weight = '0'
+        this.reps = String(sessionLastSet ? sessionLastSet.reps : exercise.workingReps || 10)
+      } else if (recordType === RECORD_TYPES.DURATION) {
+        this.showPrimaryField = false
+        this.secondaryLabel = '时长 (秒)'
+        this.weight = '0'
+        this.reps = String(sessionLastSet ? sessionLastSet.reps : exercise.workingReps || 60)
+      } else if (recordType === RECORD_TYPES.CARDIO) {
+        this.showPrimaryField = true
+        this.primaryLabel = '距离 (km)'
+        this.secondaryLabel = '时长 (分钟)'
+        this.weight = String(sessionLastSet ? sessionLastSet.weight : exercise.workingWeight || 0)
+        this.reps = String(sessionLastSet ? sessionLastSet.reps : exercise.workingReps || 20)
+      } else {
+        this.showPrimaryField = true
+        this.primaryLabel = exercise.weightType === 'assisted' ? '辅助配重 (kg)' : '重量 (kg)'
+        this.secondaryLabel = '次数'
+        this.weight = String(
+          sessionLastSet
+            ? sessionLastSet.weight
+            : exercise.workingWeight != null
+              ? exercise.workingWeight
+              : 20,
+        )
+        this.reps = String(sessionLastSet ? sessionLastSet.reps : exercise.workingReps || 10)
+      }
+
+      if (sessionLastSet) {
+        rt.dirtyInputForSelected = true
+      }
+
+      if (exercise.restSeconds && exercise.restSeconds >= 15) {
+        this.restDuration = exercise.restSeconds
+      }
+
+      this.updateCurrentDisplay()
+      this.loadHintForExercise(exercise)
+    },
+
+    async loadHintForExercise(exercise) {
+      const rt = ensureRuntime(this)
+      const refText = formatExerciseRef(exercise)
+      const prev = await getPreviousExerciseSets(exercise.id, this.sessionId).catch(() => [])
+      if (rt.destroyed || this.selectedId !== exercise.id) return
+      if (prev.length > 0) {
+        let prefSet = prev[prev.length - 1]
+        for (let i = prev.length - 1; i >= 0; i--) {
+          if (prev[i].setTag !== 'warmup') {
+            prefSet = prev[i]
+            break
+          }
+        }
+        const lastSetText = formatSetMetrics(prefSet, getRecordType(exercise))
+        this.currentHint = '上次 ' + lastSetText + (refText ? ' · 目标 ' + refText : '')
+        if (!rt.dirtyInputForSelected) {
+          if (this.showPrimaryField && prefSet.weight != null) {
+            this.weight = String(prefSet.weight)
+          }
+          if (prefSet.reps != null && Number(prefSet.reps) > 0) {
+            this.reps = String(prefSet.reps)
+          }
+        }
+      } else {
+        this.currentHint = refText ? '目标 ' + refText : ''
+      }
+    },
+
+    onSelectExercise(exercise) {
+      if (!exercise) return
+      for (let i = 0; i < this.activeExercises.length; i++) {
+        if (this.activeExercises[i].exerciseId === exercise.id) {
+          this.showPicker = false
+          this.onSwitchExercise(exercise.id)
+          return
+        }
+      }
+      const newList = []
+      for (let j = 0; j < this.activeExercises.length; j++) {
+        const existing = this.activeExercises[j]
+        newList.push({
+          exercise: existing.exercise,
+          exerciseId: existing.exerciseId,
+          name: existing.name,
+          sets: existing.sets,
+          setCount: existing.setCount,
+          setLabel: existing.setLabel,
+          active: false,
+        })
+      }
+      newList.push({
+        exercise,
+        exerciseId: exercise.id,
+        name: exercise.name,
+        sets: [],
+        setCount: 0,
+        setLabel: '0 组',
+        active: true,
+      })
+      this.activeExercises = newList
+      this.showPicker = false
+      this.applySelectedExercise(exercise)
+    },
+
+    onSwitchExercise(id) {
+      let targetExercise = null
+      const newList = []
+      for (let i = 0; i < this.activeExercises.length; i++) {
+        const ae = this.activeExercises[i]
+        const isTarget = ae.exerciseId === id
+        if (isTarget) targetExercise = ae.exercise
+        newList.push({
+          exercise: ae.exercise,
+          exerciseId: ae.exerciseId,
+          name: ae.name,
+          sets: ae.sets,
+          setCount: ae.setCount,
+          setLabel: ae.setLabel,
+          active: isTarget,
+        })
+      }
+      this.activeExercises = newList
+      if (targetExercise) {
+        this.applySelectedExercise(targetExercise)
+      }
+    },
+
+    onAddExercise() {
+      if (this.initializing) return
+      this.showPicker = true
+    },
+
+    updateCurrentDisplay() {
+      for (let i = 0; i < this.activeExercises.length; i++) {
+        const ae = this.activeExercises[i]
+        if (ae.exerciseId === this.selectedId) {
+          this.currentName = ae.name
+          const dots = []
+          const setItems = []
+          const recordType = getRecordType(ae.exercise)
+          for (let j = 0; j < ae.sets.length; j++) {
+            const st = ae.sets[j]
+            dots.push(st.completed ? 'done' : 'pending')
+            setItems.push({
+              setNumber: st.setNumber != null ? st.setNumber : j + 1,
+              metricText: formatSetMetrics(st, recordType),
+              tagLabel: formatSetTagLabel(st.setTag),
+            })
+          }
+          this.setDots = dots
+          this.currentSetItems = setItems
+          return
+        }
+      }
+      this.currentName = '请选择项目'
+      this.setDots = []
+      this.currentSetItems = []
+    },
+
+    onSelectSetTag(tagId) {
+      this.setTag = tagId
+      this.setTagOptions = this.setTagOptions.map(opt => ({
+        id: opt.id,
+        label: opt.label,
+        active: opt.id === tagId,
+      }))
+    },
+
+    onPrimaryUp() {
+      ensureRuntime(this).dirtyInputForSelected = true
+      const step = this.currentRecordType === RECORD_TYPES.CARDIO ? 0.5 : (this.weightStep || 2.5)
+      const next = Math.round((Number(this.weight || 0) + step) * 100) / 100
+      this.weight = String(next)
+    },
+
+    onPrimaryDown() {
+      ensureRuntime(this).dirtyInputForSelected = true
+      const step = this.currentRecordType === RECORD_TYPES.CARDIO ? 0.5 : (this.weightStep || 2.5)
+      const next = Math.max(0, Math.round((Number(this.weight || 0) - step) * 100) / 100)
+      this.weight = String(next)
+    },
+
+    onSecondaryUp() {
+      ensureRuntime(this).dirtyInputForSelected = true
+      const step = this.currentRecordType === RECORD_TYPES.DURATION ? 5 : 1
+      this.reps = String((Number(this.reps) || 0) + step)
+    },
+
+    onSecondaryDown() {
+      ensureRuntime(this).dirtyInputForSelected = true
+      const step = this.currentRecordType === RECORD_TYPES.DURATION ? 5 : 1
+      const min = this.currentRecordType === RECORD_TYPES.DURATION ? 5 : 1
+      const next = Math.max(min, (Number(this.reps) || 0) - step)
+      this.reps = String(next)
+    },
+
+    onCompleteSet() {
+      const rt = ensureRuntime(this)
+      if (!this.sessionId || !this.selectedId || rt.submitting) return
+      const sessionId = this.sessionId
+      const exerciseId = this.selectedId
+      const weightVal = this.showPrimaryField ? Number(this.weight) || 0 : 0
+      const repsVal = Number(this.reps) || 0
+      const tagVal = this.setTag
+      const previousList = this.activeExercises
+      const previousTotal = this.totalCompleted
+      const newList = []
+      let totalCount = 0
+
+      for (let i = 0; i < previousList.length; i++) {
+        const ae = previousList[i]
+        const newSets = ae.sets.slice()
+        if (ae.exerciseId === exerciseId) {
+          newSets.push({
+            setNumber: newSets.length + 1,
+            weight: weightVal,
+            reps: repsVal,
+            completed: true,
+            setTag: tagVal,
+          })
+        }
+        totalCount += newSets.length
+        newList.push({
+          exercise: ae.exercise,
+          exerciseId: ae.exerciseId,
+          name: ae.name,
+          sets: newSets,
+          setCount: newSets.length,
+          setLabel: newSets.length + ' 组',
+          active: ae.active,
+        })
+      }
+
+      this.activeExercises = newList
+      this.totalCompleted = totalCount
+      this.initError = ''
+      this.updateCurrentDisplay()
+      vibrateShort()
+
+      this.restTimer = this.restDuration
+      rt.restEndsAt = Date.now() + this.restDuration * 1000
+
+      enqueueRuntimeSave(this, () => addWorkoutSet(sessionId, exerciseId, weightVal, repsVal, tagVal)).catch(() => {
+        if (rt.destroyed) return
+        this.activeExercises = previousList
+        this.totalCompleted = previousTotal
+        this.updateCurrentDisplay()
+        this.initError = '保存组记录失败'
+      })
+    },
+
+    onUndoLastSet() {
+      const rt = ensureRuntime(this)
+      if (!this.sessionId || !this.selectedId || rt.submitting) return
+      const sessionId = this.sessionId
+      const exerciseId = this.selectedId
+      const previousList = this.activeExercises
+      const previousTotal = this.totalCompleted
+      const newList = []
+      let totalCount = 0
+      let removed = false
+
+      for (let i = 0; i < previousList.length; i++) {
+        const ae = previousList[i]
+        const newSets = ae.sets.slice()
+        if (ae.exerciseId === exerciseId && newSets.length > 0) {
+          newSets.pop()
+          removed = true
+        }
+        totalCount += newSets.length
+        newList.push({
+          exercise: ae.exercise,
+          exerciseId: ae.exerciseId,
+          name: ae.name,
+          sets: newSets,
+          setCount: newSets.length,
+          setLabel: newSets.length + ' 组',
+          active: ae.active,
+        })
+      }
+      if (!removed) return
+
+      this.activeExercises = newList
+      this.totalCompleted = totalCount
+      this.initError = ''
+      this.updateCurrentDisplay()
+
+      enqueueRuntimeSave(this, () => deleteLastExerciseSet(sessionId, exerciseId)).catch(() => {
+        if (rt.destroyed) return
+        this.activeExercises = previousList
+        this.totalCompleted = previousTotal
+        this.updateCurrentDisplay()
+        this.initError = '撤回组记录失败'
+      })
+    },
+
+    onBackClick() {
+      const rt = ensureRuntime(this)
+      if (rt.submitting) return
+      rt.saveChain
+        .then(() => {
+          router.back()
+        })
+        .catch(() => {
+          router.back()
+        })
+    },
+
+    onFinishClick() {
+      const rt = ensureRuntime(this)
+      if (!this.initializing && !rt.submitting && this.sessionId) {
+        this.showFinish = true
+      }
+    },
+
+    onFinishConfirm() {
+      const rt = ensureRuntime(this)
+      if (rt.submitting || !this.sessionId) return
+      const sessionId = this.sessionId
+      const elapsedSeconds = this.timerSeconds
+      rt.submitting = true
+      global.__fitnessSummarySessionId = sessionId
+      if (rt.unlockTimer) clearTimeout(rt.unlockTimer)
+      rt.unlockTimer = setTimeout(() => {
+        rt.unlockTimer = null
+        rt.submitting = false
+      }, 3000)
+
+      try {
+        enqueueRuntimeSave(this, () => finishSession(sessionId, elapsedSeconds))
+          .then(() => {
+            clearRuntimeTimers(rt)
+            setScreenKeepOn(false)
+            rt.submitting = false
+            this.showFinish = false
+            trySilentPushToPhone().catch(() => {})
+            const navTarget = {
+              uri: '/pages/WorkoutSummary',
+              params: { sessionId: String(sessionId) },
+            }
+            try {
+              router.replace(navTarget)
+            } catch (_) {
+              router.push(navTarget)
+            }
+          })
+          .catch(() => {
+            if (rt.unlockTimer) {
+              clearTimeout(rt.unlockTimer)
+              rt.unlockTimer = null
+            }
+            rt.submitting = false
+            this.showFinish = false
+            this.initError = '保存训练失败，请重试'
+            try {
+              prompt.showToast({ message: '保存训练失败，请重试' })
+            } catch (_) {
+              // ignore
+            }
+          })
+      } catch (_) {
+        if (rt.unlockTimer) {
+          clearTimeout(rt.unlockTimer)
+          rt.unlockTimer = null
+        }
+        rt.submitting = false
+        this.showFinish = false
+        this.initError = '保存训练失败，请重试'
+      }
+    },
+
+    onDiscard() {
+      const rt = ensureRuntime(this)
+      if (rt.submitting || !this.sessionId) return
+      const sessionId = this.sessionId
+      rt.submitting = true
+      if (rt.unlockTimer) clearTimeout(rt.unlockTimer)
+      rt.unlockTimer = setTimeout(() => {
+        rt.unlockTimer = null
+        rt.submitting = false
+      }, 3000)
+
+      try {
+        enqueueRuntimeSave(this, () => discardSession(sessionId))
+          .then(() => {
+            clearRuntimeTimers(rt)
+            setScreenKeepOn(false)
+            rt.submitting = false
+            this.showFinish = false
+            router.back()
+          })
+          .catch(() => {
+            if (rt.unlockTimer) {
+              clearTimeout(rt.unlockTimer)
+              rt.unlockTimer = null
+            }
+            rt.submitting = false
+            this.showFinish = false
+            this.initError = '丢弃训练失败，请重试'
+          })
+      } catch (_) {
+        if (rt.unlockTimer) {
+          clearTimeout(rt.unlockTimer)
+          rt.unlockTimer = null
+        }
+        rt.submitting = false
+        this.showFinish = false
+        this.initError = '丢弃训练失败，请重试'
+      }
+    },
+  }
+</script>
+
+<style>
+  .tag-pill {
+    border-radius: 999px;
+    padding: 9px 18px;
+    flex-shrink: 0;
+  }
+  .tag-pill-active {
+    background-color: #4ade80;
+    border: 1px solid #4ade80;
+  }
+  .tag-pill-idle {
+    background-color: #1a1a1a;
+    border: 1px solid #333333;
+  }
+  .tag-text {
+    font-size: 18px;
+  }
+  .tag-text-active {
+    color: #09090b;
+    font-weight: bold;
+  }
+  .tag-text-idle {
+    color: #b8b8b8;
+  }
+  .set-tag-pill {
+    flex: 1;
+    height: 48px;
+    border-radius: 999px;
+    align-items: center;
+    justify-content: center;
+  }
+  .set-tag-active {
+    background-color: #14261c;
+    border: 1px solid #4ade80;
+  }
+  .set-tag-idle {
+    background-color: #252525;
+    border: 1px solid #333333;
+  }
+  .set-tag-text {
+    font-size: 18px;
+  }
+  .set-tag-text-active {
+    color: #4ade80;
+    font-weight: bold;
+  }
+  .set-tag-text-idle {
+    color: #b8b8b8;
+  }
+  .ex-chip {
+    width: 100%;
+    min-height: 64px;
+    border-radius: 18px;
+    padding: 14px 18px;
+    margin-bottom: 10px;
+    flex-direction: row;
+    align-items: center;
+    justify-content: space-between;
+  }
+  .ex-chip-active {
+    background-color: #14261c;
+    border: 1px solid #4ade80;
+  }
+  .ex-chip-idle {
+    background-color: #1a1a1a;
+    border: 1px solid #333333;
+  }
+  .ex-chip-name {
+    flex: 1;
+    font-size: 21px;
+    font-weight: bold;
+  }
+  .ex-chip-name-active {
+    color: #4ade80;
+  }
+  .ex-chip-name-idle {
+    color: #f0f0f0;
+  }
+  .ex-chip-count {
+    font-size: 18px;
+    font-weight: bold;
+    margin-left: 10px;
+    flex-shrink: 0;
+  }
+  .ex-chip-count-active {
+    color: #86efac;
+  }
+  .ex-chip-count-idle {
+    color: #a8a8a8;
+  }
+</style>

@@ -1,11 +1,20 @@
 import Dexie, { type Table } from 'dexie'
-import type { CustomExerciseTag, Exercise, WorkoutSession, WorkoutSet } from '../types'
+import type {
+  BodyMetric,
+  CustomExerciseTag,
+  Exercise,
+  WorkoutSession,
+  WorkoutSet,
+  WorkoutTemplate,
+} from '../types'
 
 class FitnessDB extends Dexie {
   exercises!: Table<Exercise, number>;
   customExerciseTags!: Table<CustomExerciseTag, number>;
+  workoutTemplates!: Table<WorkoutTemplate, number>;
   workoutSessions!: Table<WorkoutSession, number>;
   workoutSets!: Table<WorkoutSet, number>;
+  bodyMetrics!: Table<BodyMetric, number>;
 
   constructor() {
     super('FitnessDB')
@@ -19,6 +28,21 @@ class FitnessDB extends Dexie {
       customExerciseTags: '++id, name, createdAt',
       workoutSessions: '++id, date, completed',
       workoutSets: '++id, sessionId, exerciseId, setNumber',
+    })
+    this.version(3).stores({
+      exercises: '++id, name, createdAt',
+      customExerciseTags: '++id, name, createdAt',
+      workoutTemplates: '++id, name, createdAt',
+      workoutSessions: '++id, date, completed',
+      workoutSets: '++id, sessionId, exerciseId, setNumber',
+    })
+    this.version(4).stores({
+      exercises: '++id, name, createdAt',
+      customExerciseTags: '++id, name, createdAt',
+      workoutTemplates: '++id, name, createdAt',
+      workoutSessions: '++id, date, completed',
+      workoutSets: '++id, sessionId, exerciseId, setNumber',
+      bodyMetrics: '++id, date',
     })
   }
 }

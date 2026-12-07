@@ -1,0 +1,218 @@
+<template>
+  <div style="width:100%;height:100%;background-color:#0f0f0f;">
+    <scroll scroll-y="true" bounces="true" style="width:100%;height:100%;">
+      <div style="width:100%;flex-direction:column;align-items:center;padding:50px 32px 112px;">
+
+      <!-- 顶部栏：适配圆屏顶部弧度 -->
+      <div style="width:316px;flex-direction:row;align-items:center;justify-content:space-between;margin-bottom:18px;">
+        <div style="background-color:#1a1a1a;border:1px solid #333333;border-radius:999px;padding:9px 16px;" @click="onBack">
+          <text style="font-size:17px;font-weight:bold;color:#f0f0f0;">← 返回</text>
+        </div>
+        <text style="font-size:23px;font-weight:bold;color:#f0f0f0;">训练总结</text>
+        <div style="width:68px;"></div>
+      </div>
+
+      <!-- 摘要卡片：纵向展开大字展示 -->
+      <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:22px;flex-direction:column;align-items:center;padding:22px 18px;margin-bottom:20px;">
+        <text style="font-size:18px;color:#a8a8a8;text-align:center;">训练时长</text>
+        <text style="font-size:44px;font-weight:bold;color:#4ade80;text-align:center;margin-top:6px;">{{ durationText }}</text>
+
+        <div style="width:100%;flex-direction:row;gap:12px;margin-top:18px;">
+          <div style="flex:1;background-color:#242424;border-radius:16px;padding:12px 8px;flex-direction:column;align-items:center;">
+            <text style="font-size:17px;color:#a8a8a8;text-align:center;">总组数</text>
+            <text style="font-size:32px;font-weight:bold;color:#f0f0f0;text-align:center;margin-top:4px;">{{ totalSets }}</text>
+          </div>
+          <div style="flex:1;background-color:#242424;border-radius:16px;padding:12px 8px;flex-direction:column;align-items:center;">
+            <text style="font-size:17px;color:#a8a8a8;text-align:center;">项目数</text>
+            <text style="font-size:32px;font-weight:bold;color:#f0f0f0;text-align:center;margin-top:4px;">{{ exerciseCount }}</text>
+          </div>
+        </div>
+
+        <div if="{{ totalVolumeKg > 0 }}" style="width:100%;background-color:#14261c;border:1px solid #2b6b45;border-radius:16px;padding:12px 16px;margin-top:12px;flex-direction:row;align-items:center;justify-content:space-between;">
+          <text style="font-size:18px;color:#b8b8b8;">总训练容量</text>
+          <text style="font-size:26px;font-weight:bold;color:#4ade80;">{{ totalVolumeKg }} kg</text>
+        </div>
+      </div>
+
+      <text style="width:100%;font-size:19px;font-weight:bold;color:#a8a8a8;margin-bottom:10px;padding-left:4px;">项目详情</text>
+
+      <block for="{{ exerciseGroups }}">
+        <div style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:20px;flex-direction:column;align-items:flex-start;padding:16px 18px;margin-bottom:12px;">
+          <text style="font-size:22px;font-weight:bold;color:#4ade80;margin-bottom:8px;" lines="2">{{ $item.name }}</text>
+          <div style="width:100%;flex-direction:column;gap:8px;">
+            <block for="{{ $item.sets }}">
+              <div style="width:100%;background-color:#252525;border:1px solid #333333;border-radius:12px;padding:10px 14px;flex-direction:row;align-items:center;justify-content:space-between;">
+                <text style="font-size:18px;color:#a8a8a8;">第 {{ $item.setNumber }} 组</text>
+                <text style="font-size:20px;font-weight:bold;color:#f0f0f0;">{{ $item.metricText }}</text>
+              </div>
+            </block>
+          </div>
+        </div>
+      </block>
+
+      <div if="{{ exerciseGroups.length === 0 }}" style="width:100%;background-color:#1a1a1a;border:1px solid #333333;border-radius:18px;padding:24px 18px;align-items:center;justify-content:center;margin-bottom:12px;">
+        <text style="font-size:19px;color:#a0a0a0;text-align:center;">本次未记录训练组</text>
+      </div>
+
+      <div style="width:320px;height:68px;background-color:#4ade80;border-radius:22px;align-items:center;justify-content:center;margin-top:14px;" @click="onBack">
+        <text style="font-size:23px;font-weight:bold;color:#09090b;text-align:center;">完成返回</text>
+      </div>
+
+      <div if="{{ !showDeleteConfirm && sessionId !== null }}" style="width:320px;height:60px;background-color:#2a1414;border:1px solid #5c2020;border-radius:20px;align-items:center;justify-content:center;margin-top:14px;" @click="onRequestDelete">
+        <text style="font-size:20px;font-weight:bold;color:#ef4444;text-align:center;">删除此条记录</text>
+      </div>
+
+      <div if="{{ showDeleteConfirm }}" style="width:100%;background-color:#1a1a1a;border:1px solid #5c2020;border-radius:20px;flex-direction:column;align-items:center;padding:18px;margin-top:14px;">
+        <text style="font-size:19px;font-weight:bold;color:#f0f0f0;text-align:center;margin-bottom:14px;">确认删除这条训练记录？</text>
+        <div style="width:100%;flex-direction:row;gap:12px;">
+          <div style="flex:1;height:56px;background-color:#252525;border:1px solid #333333;border-radius:16px;align-items:center;justify-content:center;" @click="showDeleteConfirm = false">
+            <text style="font-size:19px;font-weight:bold;color:#f0f0f0;">取消</text>
+          </div>
+          <div style="flex:1;height:56px;background-color:#2a1414;border:1px solid #ef4444;border-radius:16px;align-items:center;justify-content:center;" @click="onConfirmDelete">
+            <text style="font-size:19px;font-weight:bold;color:#ef4444;">{{ deleting ? '删除中...' : '确认删除' }}</text>
+          </div>
+        </div>
+      </div>
+
+      </div>
+    </scroll>
+  </div>
+</template>
+
+<script>
+  import router from '@blueos.app.appmanager.router'
+  import prompt from '@blueos.window.prompt'
+  import { discardSession, getExercises, getSessions, getSessionSets, reloadDb } from '../../helper/db.js'
+  import {
+    formatDurationClock,
+    formatSetMetrics,
+    formatSetTagLabel,
+    getRecordType,
+    RECORD_TYPES,
+  } from '../../helper/format.js'
+
+  export default {
+    data: {
+      sessionId: null,
+      durationText: '--:--',
+      totalSets: 0,
+      exerciseCount: 0,
+      totalVolumeKg: 0,
+      exerciseGroups: [],
+      showDeleteConfirm: false,
+      deleting: false,
+    },
+
+    onInit() {
+      const query = this.$page && this.$page.query ? this.$page.query : null
+      const raw =
+        this.sessionId !== undefined && this.sessionId !== null && this.sessionId !== ''
+          ? this.sessionId
+          : query && query.sessionId !== undefined
+            ? query.sessionId
+            : global.__fitnessSummarySessionId
+      if (raw !== undefined && raw !== null && raw !== '') {
+        this.sessionId = Number(raw)
+      }
+      this.loadSummary()
+    },
+
+    async loadSummary() {
+      if (this.sessionId == null) return
+      await reloadDb()
+      const [sets, exercises, sessions] = await Promise.all([
+        getSessionSets(this.sessionId),
+        getExercises(),
+        getSessions(),
+      ])
+
+      let session = null
+      for (let i = 0; i < sessions.length; i++) {
+        if (sessions[i].id === this.sessionId) {
+          session = sessions[i]
+          break
+        }
+      }
+
+      const exById = new Map()
+      for (let i = 0; i < exercises.length; i++) {
+        exById.set(exercises[i].id, exercises[i])
+      }
+
+      const groups = {}
+      const groupOrder = []
+      let volume = 0
+
+      for (let i = 0; i < sets.length; i++) {
+        const s = sets[i]
+        const ex = exById.get(s.exerciseId) || null
+        const recordType = getRecordType(ex)
+        if (!groups[s.exerciseId]) {
+          groups[s.exerciseId] = {
+            key: String(s.exerciseId),
+            name: ex ? ex.name : '已删除项目',
+            sets: [],
+          }
+          groupOrder.push(s.exerciseId)
+        }
+        const tagLabel = formatSetTagLabel(s.setTag)
+        const metricText = formatSetMetrics(s, recordType) + (tagLabel ? ' · ' + tagLabel : '')
+        groups[s.exerciseId].sets.push({
+          setNumber: s.setNumber,
+          metricText,
+        })
+        if (recordType === RECORD_TYPES.WEIGHT_REPS && s.completed !== false) {
+          volume += Math.max(0, (Number(s.weight) || 0) * (Number(s.reps) || 0))
+        }
+      }
+
+      const groupList = []
+      for (let i = 0; i < groupOrder.length; i++) {
+        groupList.push(groups[groupOrder[i]])
+      }
+
+      this.exerciseGroups = groupList
+      this.totalSets = sets.length
+      this.exerciseCount = groupList.length
+      this.totalVolumeKg = Math.round(volume)
+      this.durationText = this.formatDuration(session)
+    },
+
+    formatDuration(session) {
+      if (!session) return '--:--'
+      const seconds = typeof session.durationSeconds === 'number' ? session.durationSeconds : 0
+      return formatDurationClock(seconds)
+    },
+
+    onBack() {
+      router.back()
+    },
+
+    onRequestDelete() {
+      if (this.sessionId == null || this.deleting) return
+      this.showDeleteConfirm = true
+    },
+
+    async onConfirmDelete() {
+      if (this.sessionId == null || this.deleting) return
+      this.deleting = true
+      try {
+        await discardSession(this.sessionId)
+        this.showDeleteConfirm = false
+        router.back()
+      } catch (_) {
+        this.deleting = false
+        this.showDeleteConfirm = false
+        try {
+          prompt.showToast({ message: '删除失败，请重试' })
+        } catch (__) {
+          // ignore
+        }
+      }
+    },
+  }
+</script>
+
+<style>
+  @tailwind utilities;
+</style>
