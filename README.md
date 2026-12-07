@@ -35,15 +35,49 @@
 
 <table>
   <tr>
-    <td align="center" width="50%">
-      <img src="./docs/images/phone-home.png" alt="手机端首页与训练打卡日历" width="280" />
+    <td align="center" width="33%">
+      <img src="./docs/images/phone-home.png" alt="手机端首页与训练打卡日历" width="240" />
       <br />
       <strong>首页仪表盘与月度打卡日历</strong>
-    </td>
-    <td align="center" width="50%">
-      <img src="./docs/images/phone-sync.png" alt="手机端设置、主题配色与手表同步" width="280" />
       <br />
-      <strong>个性化配色、数据备份与手表同步</strong>
+      <sub>今日训练进度、体重入口与月度容量统计</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/phone-exercises.png" alt="训练项目库与多维度动作管理" width="240" />
+      <br />
+      <strong>训练项目库与多维分类</strong>
+      <br />
+      <sub>支持负重/纯次数/计时/有氧维度与标签筛选</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/phone-workout.png" alt="训练中组数记录与休息计时" width="240" />
+      <br />
+      <strong>组数记录与休息倒计时</strong>
+      <br />
+      <sub>上次成绩快填、正式/热身/力竭组标记与 PR 提示</sub>
+    </td>
+  </tr>
+  <tr>
+    <td align="center" width="33%">
+      <img src="./docs/images/phone-history.png" alt="训练历史明细与组合复练" width="240" />
+      <br />
+      <strong>训练历史与一键复练</strong>
+      <br />
+      <sub>展开每组负荷明细，支持按动作组合再练一次</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/phone-stats.png" alt="动作进步曲线、部位均衡与体重记录" width="240" />
+      <br />
+      <strong>动作进步趋势与身体记录</strong>
+      <br />
+      <sub>最大重量 / 估算 1RM / 单次容量趋势与部位均衡</sub>
+    </td>
+    <td align="center" width="33%">
+      <img src="./docs/images/phone-sync.png" alt="个性化配色、JSON备份与手表同步" width="240" />
+      <br />
+      <strong>主题配色、备份与手表同步</strong>
+      <br />
+      <sub>多套配色/自定义主题、JSON 导入导出与 BlueXlink 同步</sub>
     </td>
   </tr>
 </table>
