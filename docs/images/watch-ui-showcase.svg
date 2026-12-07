@@ -1,0 +1,137 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 430" width="1200" height="430" font-family="system-ui, -apple-system, 'PingFang SC', 'Microsoft YaHei', sans-serif">
+  <defs>
+    <radialGradient id="bgGlow" cx="50%" cy="50%" r="65%">
+      <stop offset="0%" stop-color="#14261c" stop-opacity="0.45" />
+      <stop offset="100%" stop-color="#09090b" stop-opacity="1" />
+    </radialGradient>
+    <clipPath id="watchClip1">
+      <circle cx="210" cy="210" r="156" />
+    </clipPath>
+    <clipPath id="watchClip2">
+      <circle cx="600" cy="210" r="156" />
+    </clipPath>
+    <clipPath id="watchClip3">
+      <circle cx="990" cy="210" r="156" />
+    </clipPath>
+  </defs>
+
+  <rect width="1200" height="430" rx="24" fill="url(#bgGlow)" />
+
+  <!-- Watch 1: WorkoutHome -->
+  <g>
+    <rect x="366" y="182" width="14" height="44" rx="6" fill="#3a3a40" />
+    <circle cx="210" cy="210" r="170" fill="#18181b" stroke="#2f2f35" stroke-width="3" />
+    <circle cx="210" cy="210" r="156" fill="#0f0f0f" />
+    <g clip-path="url(#watchClip1)">
+      <text x="210" y="96" fill="#f0f0f0" font-size="18" font-weight="700" text-anchor="middle">健身训练</text>
+      <text x="210" y="116" fill="#a0a0a0" font-size="11.5" text-anchor="middle">今日已完成 1 次训练</text>
+      <rect x="132" y="126" width="156" height="22" rx="11" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <circle cx="148" cy="137" r="4" fill="#4ade80" />
+      <text x="216" y="141" fill="#d4d4d4" font-size="11" text-anchor="middle">手机端已连接</text>
+
+      <!-- Big start button -->
+      <rect x="96" y="158" width="228" height="46" rx="14" fill="#4ade80" />
+      <text x="210" y="188" fill="#09090b" font-size="18" font-weight="800" text-anchor="middle">开始训练</text>
+
+      <!-- Two stat cards -->
+      <rect x="96" y="214" width="109" height="64" rx="14" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <text x="150" y="236" fill="#a0a0a0" font-size="11.5" text-anchor="middle">训练项目</text>
+      <text x="150" y="266" fill="#f0f0f0" font-size="24" font-weight="800" text-anchor="middle">7</text>
+
+      <rect x="215" y="214" width="109" height="64" rx="14" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <text x="269" y="236" fill="#a0a0a0" font-size="11.5" text-anchor="middle">今日完成</text>
+      <text x="269" y="266" fill="#4ade80" font-size="24" font-weight="800" text-anchor="middle">1</text>
+
+      <!-- Secondary button -->
+      <rect x="122" y="288" width="176" height="36" rx="12" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <text x="210" y="311" fill="#f0f0f0" font-size="12.5" font-weight="700" text-anchor="middle">项目、模板与手机同步</text>
+    </g>
+    <text x="210" y="406" fill="#d4d4d8" font-size="15" font-weight="700" text-anchor="middle">手表端 · 首页与当日统计</text>
+  </g>
+
+  <!-- Watch 2: WorkoutSession -->
+  <g>
+    <rect x="756" y="182" width="14" height="44" rx="6" fill="#3a3a40" />
+    <circle cx="600" cy="210" r="170" fill="#18181b" stroke="#2f2f35" stroke-width="3" />
+    <circle cx="600" cy="210" r="156" fill="#0f0f0f" />
+    <g clip-path="url(#watchClip2)">
+      <!-- Top bar within r=156 bounds -->
+      <rect x="520" y="84" width="48" height="22" rx="11" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <text x="544" y="99" fill="#f0f0f0" font-size="10.5" font-weight="700" text-anchor="middle">← 返回</text>
+      <text x="600" y="100" fill="#f0f0f0" font-size="15" font-weight="800" text-anchor="middle">12:34</text>
+      <rect x="634" y="84" width="46" height="22" rx="11" fill="#4ade80" />
+      <text x="657" y="99" fill="#09090b" font-size="10.5" font-weight="800" text-anchor="middle">结束</text>
+
+      <!-- Active Exercise -->
+      <text x="600" y="128" fill="#4ade80" font-size="19" font-weight="800" text-anchor="middle">杠铃卧推</text>
+      <text x="600" y="146" fill="#b8b8b8" font-size="11" text-anchor="middle">上次 60kg × 10 · 已完成 2 组</text>
+
+      <!-- Input Card -->
+      <rect x="486" y="156" width="228" height="134" rx="16" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <!-- Set tags -->
+      <rect x="498" y="164" width="64" height="22" rx="11" fill="#14261c" stroke="#4ade80" stroke-width="1" />
+      <text x="530" y="179" fill="#4ade80" font-size="10.5" font-weight="700" text-anchor="middle">正式组</text>
+      <rect x="568" y="164" width="64" height="22" rx="11" fill="#252525" stroke="#333333" stroke-width="1" />
+      <text x="600" y="179" fill="#b8b8b8" font-size="10.5" text-anchor="middle">热身组</text>
+      <rect x="638" y="164" width="64" height="22" rx="11" fill="#252525" stroke="#333333" stroke-width="1" />
+      <text x="670" y="179" fill="#b8b8b8" font-size="10.5" text-anchor="middle">力竭组</text>
+
+      <!-- Weight label + step pill -->
+      <text x="500" y="203" fill="#a8a8a8" font-size="11">重量 (kg)</text>
+      <rect x="624" y="191" width="76" height="17" rx="8.5" fill="#14261c" stroke="#2b6b45" stroke-width="1" />
+      <text x="662" y="203" fill="#4ade80" font-size="9.5" font-weight="700" text-anchor="middle">步进 2.5kg ↻</text>
+
+      <!-- Big weight stepper -->
+      <rect x="500" y="212" width="38" height="34" rx="10" fill="#252525" stroke="#383838" stroke-width="1" />
+      <text x="519" y="236" fill="#f0f0f0" font-size="20" font-weight="700" text-anchor="middle">−</text>
+      <text x="600" y="238" fill="#f0f0f0" font-size="26" font-weight="800" text-anchor="middle">62.5</text>
+      <rect x="662" y="212" width="38" height="34" rx="10" fill="#252525" stroke="#383838" stroke-width="1" />
+      <text x="681" y="236" fill="#f0f0f0" font-size="20" font-weight="700" text-anchor="middle">+</text>
+
+      <!-- Reps stepper -->
+      <rect x="500" y="253" width="38" height="28" rx="9" fill="#252525" stroke="#383838" stroke-width="1" />
+      <text x="519" y="273" fill="#f0f0f0" font-size="18" font-weight="700" text-anchor="middle">−</text>
+      <text x="600" y="275" fill="#f0f0f0" font-size="21" font-weight="800" text-anchor="middle">10 次</text>
+      <rect x="662" y="253" width="38" height="28" rx="9" fill="#252525" stroke="#383838" stroke-width="1" />
+      <text x="681" y="273" fill="#f0f0f0" font-size="18" font-weight="700" text-anchor="middle">+</text>
+
+      <!-- Complete Set Button cleanly inside bottom chord -->
+      <rect x="520" y="298" width="160" height="38" rx="14" fill="#4ade80" />
+      <text x="600" y="323" fill="#09090b" font-size="16" font-weight="800" text-anchor="middle">完成一组</text>
+    </g>
+    <text x="600" y="406" fill="#d4d4d8" font-size="15" font-weight="700" text-anchor="middle">手表端 · 组数记录与步进调节</text>
+  </g>
+
+  <!-- Watch 3: Exercises & Sync -->
+  <g>
+    <rect x="1146" y="182" width="14" height="44" rx="6" fill="#3a3a40" />
+    <circle cx="990" cy="210" r="170" fill="#18181b" stroke="#2f2f35" stroke-width="3" />
+    <circle cx="990" cy="210" r="156" fill="#0f0f0f" />
+    <g clip-path="url(#watchClip3)">
+      <rect x="910" y="84" width="48" height="22" rx="11" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <text x="934" y="99" fill="#f0f0f0" font-size="10.5" font-weight="700" text-anchor="middle">← 返回</text>
+      <text x="1012" y="100" fill="#f0f0f0" font-size="15" font-weight="800" text-anchor="middle">项目与同步</text>
+
+      <!-- Sync Card -->
+      <rect x="876" y="114" width="228" height="168" rx="16" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <circle cx="894" cy="133" r="5" fill="#4ade80" />
+      <text x="906" y="138" fill="#f0f0f0" font-size="13.5" font-weight="700">手机端已连接</text>
+      <text x="888" y="155" fill="#a0a0a0" font-size="10.5">上次同步：今天 10:30</text>
+
+      <rect x="888" y="164" width="204" height="40" rx="12" fill="#4ade80" />
+      <text x="990" y="190" fill="#09090b" font-size="15" font-weight="800" text-anchor="middle">一键双向同步</text>
+
+      <rect x="888" y="212" width="204" height="28" rx="10" fill="#252525" stroke="#333333" stroke-width="1" />
+      <text x="990" y="230" fill="#f0f0f0" font-size="12" font-weight="700" text-anchor="middle">↑ 推送数据到手机</text>
+
+      <rect x="888" y="246" width="204" height="28" rx="10" fill="#252525" stroke="#333333" stroke-width="1" />
+      <text x="990" y="264" fill="#f0f0f0" font-size="12" font-weight="700" text-anchor="middle">↓ 从手机拉取数据</text>
+
+      <!-- Bottom item preview within circle chord -->
+      <rect x="912" y="294" width="156" height="36" rx="12" fill="#1a1a1a" stroke="#333333" stroke-width="1" />
+      <text x="926" y="317" fill="#f0f0f0" font-size="13" font-weight="700">杠铃卧推</text>
+      <text x="1054" y="317" fill="#4ade80" font-size="12" font-weight="700" text-anchor="end">开练 →</text>
+    </g>
+    <text x="990" y="406" fill="#d4d4d8" font-size="15" font-weight="700" text-anchor="middle">手表端 · BlueXlink 双向同步</text>
+  </g>
+</svg>
